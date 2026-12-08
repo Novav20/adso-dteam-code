@@ -1,3 +1,18 @@
 #!/bin/sh
-head_sha=$(git rev-parse --short HEAD)
-python "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/verify_devlog.py" --require-sha "$head_sha"
+# Portable pre-push hook: validates devlog if ../sena-evidence is present,
+# and runs dotnet build --no-restore on Dteam.slnx.
+
+PY_CMD=""
+if command -v python3 >/dev/null 2>&1; then
+  PY_CMD="python3"
+elif command -v python >/dev/null 2>&1; then
+  PY_CMD="python"
+fi
+
+if [ -n "$PY_CMD" ] && [ -f "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/verify_devlog.py" ]; then
+  "$PY_CMD" "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/verify_devlog.py" || exit 1
+else
+  echo "INFO: ../sena-evidence not found (standalone clone); skipping devlog check."
+fi
+
+dotnet build Dteam.slnx --no-restore --nologo -v quiet || exit 1

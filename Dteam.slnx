@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dteam.Api/Dteam.Api.csproj" />
+    <Project Path="src/Dteam.AppHost/Dteam.AppHost.csproj" />
+    <Project Path="src/Dteam.Contracts/Dteam.Contracts.csproj" />
+    <Project Path="src/Dteam.Mobile/Dteam.Mobile.csproj" />
+    <Project Path="src/Dteam.ServiceDefaults/Dteam.ServiceDefaults.csproj" />
+    <Project Path="src/Dteam.Shared/Dteam.Shared.csproj" />
+    <Project Path="src/Dteam.Ui/Dteam.Ui.csproj" />
+    <Project Path="src/Dteam.Web/Dteam.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Dteam.Administration/Dteam.Administration.csproj" />
+    <Project Path="src/Modules/Dteam.Inventory/Dteam.Inventory.csproj" />
+    <Project Path="src/Modules/Dteam.Maintenance/Dteam.Maintenance.csproj" />
+    <Project Path="src/Modules/Dteam.Taxonomy/Dteam.Taxonomy.csproj" />
+    <Project Path="src/Modules/Dteam.Visualization/Dteam.Visualization.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dteam.Acceptance.Tests/Dteam.Acceptance.Tests.csproj" />
+    <Project Path="tests/Dteam.Architecture.Tests/Dteam.Architecture.Tests.csproj" />
+    <Project Path="tests/Dteam.Domain.Tests/Dteam.Domain.Tests.csproj" />
+    <Project Path="tests/Dteam.Integration.Tests/Dteam.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

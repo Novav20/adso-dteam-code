@@ -1,14 +1,9 @@
-ï»¿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pre-§4.2 Gate: `maui` workload is not installed in this environment.
+       When `dotnet workload install maui` is available, switch to Microsoft.NET.Sdk.Razor + UseMaui=true
+       and <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-windows10.0.19041.0</TargetFrameworks>. -->
   <ItemGroup>
     <ProjectReference Include="..\Dteam.Ui\Dteam.Ui.csproj" />
     <ProjectReference Include="..\Dteam.Contracts\Dteam.Contracts.csproj" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
 </Project>

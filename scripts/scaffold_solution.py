@@ -46,9 +46,9 @@ def add_ref(proj: Path, target: Path) -> None:
 
 
 def main() -> int:
-    sln_path = ROOT / "Dteam.sln"
+    sln_path = ROOT / "Dteam.slnx"
     if not sln_path.exists():
-        run(["dotnet", "new", "sln", "-n", "Dteam", "-o", str(ROOT), "--format", "sln"])
+        run(["dotnet", "new", "sln", "-n", "Dteam", "-o", str(ROOT), "--format", "slnx"])
 
     # 1. Core shared & host projects
     service_defaults = create_project("classlib", "src/Dteam.ServiceDefaults", "Dteam.ServiceDefaults")

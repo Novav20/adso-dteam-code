@@ -27,6 +27,14 @@ appsettings.Local.json
 *.pfx
 *.snk
 
+# Mobile & Local DB
+*.apk
+*.aab
+*.ipa
+AppPackages/
+*.db
+*.sqlite*
+
 # OS
 .DS_Store
 Thumbs.db
