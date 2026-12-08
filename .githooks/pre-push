@@ -1,0 +1,3 @@
+#!/bin/sh
+head_sha=$(git rev-parse --short HEAD)
+python "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/verify_devlog.py" --require-sha "$head_sha"

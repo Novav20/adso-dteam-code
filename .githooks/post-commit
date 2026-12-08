@@ -1,8 +1,0 @@
-#!/bin/sh
-ref=$(git rev-parse --short HEAD)
-title=$(git log -1 --pretty=%s)
-python "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/append_devlog.py" \
-  --repo "adso-dteam-code" \
-  --ref "$ref" \
-  --title "$title" \
-  --what "Committed $ref to main"
