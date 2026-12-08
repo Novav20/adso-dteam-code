@@ -35,6 +35,9 @@ def create_project(template: str, rel_dir: str, name: str) -> Path:
     csproj = proj_dir / f"{name}.csproj"
     if not csproj.exists():
         run(["dotnet", "new", template, "-n", name, "-o", str(proj_dir), "--no-restore"])
+        class1 = proj_dir / "Class1.cs"
+        if class1.exists():
+            class1.unlink()
     return csproj
 
 

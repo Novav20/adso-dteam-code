@@ -1,0 +1,2 @@
+#!/bin/sh
+python "../sena-evidence/03-Execution/AP7-Software-Module-Coding/scripts/append_devlog.py"
