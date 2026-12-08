@@ -1,0 +1,35 @@
+name: DTEAM CI Guardrails
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Guard against silenced NuGet audit warnings
+        shell: bash
+        run: |
+          if grep -Eq "NU190[1-4]" Directory.Build.props; then
+            echo "ERROR: Silencing NuGet audit warnings (NU1901..NU1904) in Directory.Build.props is forbidden."
+            exit 1
+          fi
+
+      - name: Restore & Build (Warnings as Errors + NuGetAudit)
+        run: dotnet build Dteam.slnx --configuration Release
+
+      - name: Test
+        run: dotnet test Dteam.slnx --configuration Release --no-build
+
+      - name: Audit Vulnerable Packages (Transitive)
+        run: dotnet list Dteam.slnx package --vulnerable --include-transitive
