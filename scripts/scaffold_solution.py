@@ -42,7 +42,15 @@ def create_project(template: str, rel_dir: str, name: str) -> Path:
 
 
 def add_ref(proj: Path, target: Path) -> None:
+    if target.name in proj.read_text(encoding="utf-8", errors="replace"):
+        return
     run(["dotnet", "add", str(proj), "reference", str(target)])
+
+
+def add_pkg(proj: Path, package: str) -> None:
+    if f'Include="{package}"' in proj.read_text(encoding="utf-8", errors="replace"):
+        return
+    run(["dotnet", "add", str(proj), "package", package, "--no-restore"])
 
 
 def main() -> int:
@@ -72,11 +80,19 @@ def main() -> int:
             if not gitkeep.exists():
                 gitkeep.write_text("", encoding="utf-8")
 
-    # 3. Test projects
+    # 3. Test projects & module subfolders
     domain_tests = create_project("xunit", "tests/Dteam.Domain.Tests", "Dteam.Domain.Tests")
     arch_tests = create_project("xunit", "tests/Dteam.Architecture.Tests", "Dteam.Architecture.Tests")
     integ_tests = create_project("xunit", "tests/Dteam.Integration.Tests", "Dteam.Integration.Tests")
     accept_tests = create_project("xunit", "tests/Dteam.Acceptance.Tests", "Dteam.Acceptance.Tests")
+
+    for test_root in ("Dteam.Domain.Tests", "Dteam.Integration.Tests", "Dteam.Acceptance.Tests"):
+        for mod in ("Taxonomy", "Maintenance", "Inventory", "Visualization", "Administration"):
+            sub_dir = ROOT / "tests" / test_root / mod
+            sub_dir.mkdir(parents=True, exist_ok=True)
+            gitkeep = sub_dir / ".gitkeep"
+            if not gitkeep.exists():
+                gitkeep.write_text("", encoding="utf-8")
 
     all_projects = [
         service_defaults,
@@ -94,8 +110,11 @@ def main() -> int:
         accept_tests,
     ]
 
-    # Add all projects to Dteam.sln
-    run(["dotnet", "sln", str(sln_path), "add", *[str(p) for p in all_projects]])
+    # Add missing projects to Dteam.slnx (idempotent)
+    sln_text = sln_path.read_text(encoding="utf-8") if sln_path.exists() else ""
+    missing_projects = [str(p) for p in all_projects if p.name not in sln_text]
+    if missing_projects:
+        run(["dotnet", "sln", str(sln_path), "add", *missing_projects])
 
     # 4. Project references per DT-ARQ-TECH-001.md dependency diagram
     add_ref(app_host, api)
@@ -133,8 +152,9 @@ def main() -> int:
 
     # 5. Safe NuGet packages for test projects (xUnit + Shouldly + NetArchTest.Rules)
     for test_proj in (domain_tests, arch_tests, integ_tests, accept_tests):
-        run(["dotnet", "add", str(test_proj), "package", "Shouldly", "--no-restore"])
-    run(["dotnet", "add", str(arch_tests), "package", "NetArchTest.Rules", "--no-restore"])
+        add_pkg(test_proj, "Shouldly")
+    add_pkg(arch_tests, "NetArchTest.Rules")
+    add_pkg(accept_tests, "Reqnroll.xUnit")
 
     print("Scaffold complete.")
     return 0
