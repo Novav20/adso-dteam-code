@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- Safe NuGet & License Policy: ban AutoMapper, MediatR, FluentAssertions (v8+), MassTransit (v9+) -->
+  <Target Name="EnforceSafePackagePolicy" BeforeTargets="CollectPackageReferences">
+    <ItemGroup>
+      <_BannedPkg Include="@(PackageReference)" Condition="'%(Identity)' == 'AutoMapper' Or '%(Identity)' == 'MediatR' Or '%(Identity)' == 'FluentAssertions' Or '%(Identity)' == 'MassTransit'" />
+    </ItemGroup>
+    <Error Condition="'@(_BannedPkg)' != ''" Text="Banned NuGet package(s) detected: @(_BannedPkg). Use manual mapping, IEventBus, and xUnit + Shouldly + NetArchTest.Rules instead." />
+  </Target>
+</Project>

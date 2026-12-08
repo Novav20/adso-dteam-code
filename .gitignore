@@ -1,0 +1,32 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.swp
+*~
+
+# Test & Coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+StrykerOutput/
+
+# Local secrets & environment
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+*.pfx
+*.snk
+
+# OS
+.DS_Store
+Thumbs.db

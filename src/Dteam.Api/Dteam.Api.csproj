@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dteam.ServiceDefaults\Dteam.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Dteam.Shared\Dteam.Shared.csproj" />
+    <ProjectReference Include="..\Modules\Dteam.Taxonomy\Dteam.Taxonomy.csproj" />
+    <ProjectReference Include="..\Modules\Dteam.Maintenance\Dteam.Maintenance.csproj" />
+    <ProjectReference Include="..\Modules\Dteam.Inventory\Dteam.Inventory.csproj" />
+    <ProjectReference Include="..\Modules\Dteam.Visualization\Dteam.Visualization.csproj" />
+    <ProjectReference Include="..\Modules\Dteam.Administration\Dteam.Administration.csproj" />
+  </ItemGroup>
+
+</Project>
