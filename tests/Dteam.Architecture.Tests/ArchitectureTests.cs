@@ -22,12 +22,35 @@ public sealed class ArchitectureTests
 
     private static readonly Assembly _contractsAssembly = Assembly.Load("Dteam.Contracts");
     private static readonly Assembly _sharedAssembly = Assembly.Load("Dteam.Shared");
+    private static readonly Assembly _uiAssembly = Assembly.Load("Dteam.Ui");
+    private static readonly Assembly _webAssembly = Assembly.Load("Dteam.Web");
     private static readonly Assembly _mobileAssembly = Assembly.Load("Dteam.Mobile");
 
-    [Fact]
-    public void Domain_Should_Not_Depend_On_Infrastructure_Endpoints_Or_Frameworks()
+    private static void AssertNoAssemblyOrTypeDependencies(
+        Assembly assembly,
+        string assemblyLabel,
+        string[] forbiddenPrefixes)
     {
-        string[] forbidden =
+        string[] referencedNames = [.. assembly.GetReferencedAssemblies().Select(a => a.Name!)];
+        foreach (string target in forbiddenPrefixes)
+        {
+            referencedNames.Any(r => r.StartsWith(target, StringComparison.Ordinal))
+                .ShouldBeFalse($"{assemblyLabel} must not reference {target}.");
+        }
+
+        TestResult result = Types.InAssembly(assembly)
+            .ShouldNot()
+            .HaveDependencyOnAny(forbiddenPrefixes)
+            .GetResult();
+
+        result.IsSuccessful.ShouldBeTrue(
+            $"{assemblyLabel} has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
+    public void Domain_Should_Not_Depend_On_Application_Infrastructure_Endpoints_Or_Frameworks()
+    {
+        string[] frameworks =
         [
             "Microsoft.EntityFrameworkCore",
             "Npgsql",
@@ -39,9 +62,10 @@ public sealed class ArchitectureTests
             string modulePrefix = assembly.GetName().Name!;
             string[] allForbidden =
             [
+                $"{modulePrefix}.Application",
                 $"{modulePrefix}.Infrastructure",
                 $"{modulePrefix}.Endpoints",
-                .. forbidden,
+                .. frameworks,
             ];
 
             TestResult result = Types.InAssembly(assembly)
@@ -57,22 +81,54 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
-    public void Application_Should_Not_Depend_On_Infrastructure_Or_Endpoints()
+    public void Application_Should_Not_Depend_On_Infrastructure_Endpoints_Or_Frameworks()
+    {
+        string[] frameworks =
+        [
+            "Microsoft.EntityFrameworkCore",
+            "Npgsql",
+            "Microsoft.AspNetCore",
+        ];
+
+        foreach (Assembly assembly in _moduleAssemblies)
+        {
+            string modulePrefix = assembly.GetName().Name!;
+            string[] allForbidden =
+            [
+                $"{modulePrefix}.Infrastructure",
+                $"{modulePrefix}.Endpoints",
+                .. frameworks,
+            ];
+
+            TestResult result = Types.InAssembly(assembly)
+                .That()
+                .ResideInNamespaceStartingWith($"{modulePrefix}.Application")
+                .ShouldNot()
+                .HaveDependencyOnAny(allForbidden)
+                .GetResult();
+
+            result.IsSuccessful.ShouldBeTrue(
+                $"Application layer in {modulePrefix} has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        }
+    }
+
+    [Fact]
+    public void Module_Domain_And_Infrastructure_Should_Not_Be_Public()
     {
         foreach (Assembly assembly in _moduleAssemblies)
         {
             string modulePrefix = assembly.GetName().Name!;
             TestResult result = Types.InAssembly(assembly)
                 .That()
-                .ResideInNamespaceStartingWith($"{modulePrefix}.Application")
-                .ShouldNot()
-                .HaveDependencyOnAny(
-                    $"{modulePrefix}.Infrastructure",
-                    $"{modulePrefix}.Endpoints")
+                .ResideInNamespaceStartingWith($"{modulePrefix}.Domain")
+                .Or()
+                .ResideInNamespaceStartingWith($"{modulePrefix}.Infrastructure")
+                .Should()
+                .NotBePublic()
                 .GetResult();
 
             result.IsSuccessful.ShouldBeTrue(
-                $"Application layer in {modulePrefix} has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+                $"Internal encapsulation violated in {modulePrefix}: {string.Join(", ", result.FailingTypeNames ?? [])}");
         }
     }
 
@@ -83,49 +139,57 @@ public sealed class ArchitectureTests
         {
             string currentModule = assembly.GetName().Name!;
             string[] otherModules = [.. _moduleNames.Where(m => m != currentModule)];
-
-            string[] referencedNames = [.. assembly.GetReferencedAssemblies().Select(a => a.Name!)];
-            foreach (string other in otherModules)
-            {
-                referencedNames.ShouldNotContain(
-                    other,
-                    $"Module {currentModule} must not reference {other} directly.");
-            }
-
-            TestResult result = Types.InAssembly(assembly)
-                .ShouldNot()
-                .HaveDependencyOnAny(otherModules)
-                .GetResult();
-
-            result.IsSuccessful.ShouldBeTrue(
-                $"Module {currentModule} has type dependencies on other modules: {string.Join(", ", result.FailingTypeNames ?? [])}");
+            AssertNoAssemblyOrTypeDependencies(assembly, currentModule, otherModules);
         }
     }
 
     [Fact]
-    public void Mobile_Should_Not_Reference_EfCore_Npgsql_Or_Modules()
+    public void Mobile_Should_Not_Depend_On_Server_Modules_Or_EfCore()
     {
         string[] forbidden =
         [
+            "Dteam.Shared",
+            "Dteam.Api",
+            "Dteam.Web",
             "Microsoft.EntityFrameworkCore",
             "Npgsql",
             .. _moduleNames,
         ];
 
-        string[] referencedNames = [.. _mobileAssembly.GetReferencedAssemblies().Select(a => a.Name!)];
-        foreach (string target in forbidden)
-        {
-            referencedNames.Any(r => r.StartsWith(target, StringComparison.Ordinal))
-                .ShouldBeFalse($"Dteam.Mobile must not reference {target}.");
-        }
+        AssertNoAssemblyOrTypeDependencies(_mobileAssembly, "Dteam.Mobile", forbidden);
+    }
 
-        TestResult result = Types.InAssembly(_mobileAssembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(forbidden)
-            .GetResult();
+    [Fact]
+    public void Ui_Should_Only_Depend_On_Contracts()
+    {
+        string[] forbidden =
+        [
+            "Dteam.Shared",
+            "Dteam.Api",
+            "Dteam.Web",
+            "Dteam.Mobile",
+            "Microsoft.EntityFrameworkCore",
+            "Npgsql",
+            .. _moduleNames,
+        ];
 
-        result.IsSuccessful.ShouldBeTrue(
-            $"Dteam.Mobile has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        AssertNoAssemblyOrTypeDependencies(_uiAssembly, "Dteam.Ui", forbidden);
+    }
+
+    [Fact]
+    public void Web_Should_Not_Depend_On_Modules_Api_Shared_Or_EfCore()
+    {
+        string[] forbidden =
+        [
+            "Dteam.Shared",
+            "Dteam.Api",
+            "Dteam.Mobile",
+            "Microsoft.EntityFrameworkCore",
+            "Npgsql",
+            .. _moduleNames,
+        ];
+
+        AssertNoAssemblyOrTypeDependencies(_webAssembly, "Dteam.Web", forbidden);
     }
 
     [Fact]
@@ -135,49 +199,41 @@ public sealed class ArchitectureTests
         [
             "Dteam.Shared",
             "Microsoft.EntityFrameworkCore",
+            "Npgsql",
             "Microsoft.AspNetCore",
             .. _moduleNames,
         ];
 
-        string[] referencedNames = [.. _contractsAssembly.GetReferencedAssemblies().Select(a => a.Name!)];
-        foreach (string target in forbidden)
-        {
-            referencedNames.Any(r => r.StartsWith(target, StringComparison.Ordinal))
-                .ShouldBeFalse($"Dteam.Contracts must not reference {target}.");
-        }
-
-        TestResult result = Types.InAssembly(_contractsAssembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(forbidden)
-            .GetResult();
-
-        result.IsSuccessful.ShouldBeTrue(
-            $"Dteam.Contracts has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        AssertNoAssemblyOrTypeDependencies(_contractsAssembly, "Dteam.Contracts", forbidden);
     }
 
     [Fact]
-    public void Shared_Should_Not_Depend_On_Modules_Or_Web_Or_EfCore()
+    public void Shared_Should_Not_Depend_On_Modules_Or_Clients_And_Kernel_Should_Remain_Pure()
     {
-        string[] forbidden =
+        string[] forbiddenAssemblies =
         [
-            "Microsoft.EntityFrameworkCore",
-            "Microsoft.AspNetCore",
+            "Dteam.Api",
+            "Dteam.Web",
+            "Dteam.Mobile",
+            "Dteam.Ui",
             .. _moduleNames,
         ];
 
-        string[] referencedNames = [.. _sharedAssembly.GetReferencedAssemblies().Select(a => a.Name!)];
-        foreach (string target in forbidden)
-        {
-            referencedNames.Any(r => r.StartsWith(target, StringComparison.Ordinal))
-                .ShouldBeFalse($"Dteam.Shared must not reference {target}.");
-        }
+        AssertNoAssemblyOrTypeDependencies(_sharedAssembly, "Dteam.Shared", forbiddenAssemblies);
 
-        TestResult result = Types.InAssembly(_sharedAssembly)
+        TestResult kernelAndResults = Types.InAssembly(_sharedAssembly)
+            .That()
+            .ResideInNamespaceStartingWith("Dteam.Shared.Kernel")
+            .Or()
+            .ResideInNamespaceStartingWith("Dteam.Shared.Results")
             .ShouldNot()
-            .HaveDependencyOnAny(forbidden)
+            .HaveDependencyOnAny(
+                "Microsoft.EntityFrameworkCore",
+                "Npgsql",
+                "Microsoft.AspNetCore")
             .GetResult();
 
-        result.IsSuccessful.ShouldBeTrue(
-            $"Dteam.Shared has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+        kernelAndResults.IsSuccessful.ShouldBeTrue(
+            $"Dteam.Shared.Kernel/Results must not depend on persistence/web frameworks: {string.Join(", ", kernelAndResults.FailingTypeNames ?? [])}");
     }
 }
