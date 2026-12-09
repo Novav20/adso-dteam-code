@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 CODE_ROOT = Path(__file__).resolve().parents[1]
-CSV_PATH = CODE_ROOT.parent / "adso-dteam-docs" / "requirements" / "data" / "gherkin.csv"
 OUT_ROOT = CODE_ROOT / "tests" / "Dteam.Acceptance.Tests"
 
 EPIC_DIRS = {
@@ -74,14 +74,18 @@ def render_feature(us_id: str, rows: list[dict[str, str]]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate or verify Reqnroll .feature files")
-    parser.add_argument("--check", action="store_true", help="Fail if generated .feature files differ from disk")
+    parser.add_argument("--docs-root", help="Path to adso-dteam-docs repository")
+    parser.add_argument("--check", action="store_true", help="Fail if generated .feature files differ or orphans exist")
     args = parser.parse_args()
 
-    if not CSV_PATH.exists():
-        print(f"ERROR: Source SSOT not found: {CSV_PATH}", file=sys.stderr)
+    docs_root = Path(args.docs_root or os.environ.get("DTEAM_DOCS_ROOT") or (CODE_ROOT.parent / "adso-dteam-docs"))
+    csv_path = docs_root / "requirements" / "data" / "gherkin.csv"
+
+    if not csv_path.exists():
+        print(f"ERROR: Source SSOT not found: {csv_path}", file=sys.stderr)
         return 1
 
-    groups = load_grouped_scenarios(CSV_PATH)
+    groups = load_grouped_scenarios(csv_path)
     expected_files: dict[Path, str] = {}
     for (epic, us_id), rows in sorted(groups.items()):
         folder = EPIC_DIRS.get(epic, epic.title())
@@ -92,12 +96,18 @@ def main() -> int:
         for path, expected in expected_files.items():
             if not path.exists() or path.read_text(encoding="utf-8") != expected:
                 drift.append(str(path.relative_to(CODE_ROOT)))
+        for existing in OUT_ROOT.rglob("*.feature"):
+            if existing not in expected_files:
+                drift.append(f"ORPHAN:{existing.relative_to(CODE_ROOT)}")
         if drift:
             print(f"FEATURE DRIFT DETECTED: {', '.join(drift)}", file=sys.stderr)
             return 1
         print(f"FEATURE CHECK PASS: {len(expected_files)} .feature files in sync with gherkin.csv.")
         return 0
 
+    for existing in OUT_ROOT.rglob("*.feature"):
+        if existing not in expected_files:
+            existing.unlink()
     for path, content in expected_files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")

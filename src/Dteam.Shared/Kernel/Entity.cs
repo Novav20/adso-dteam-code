@@ -23,6 +23,17 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
             return false;
         }
 
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        if (EqualityComparer<TId>.Default.Equals(Id, default!) ||
+            EqualityComparer<TId>.Default.Equals(other.Id, default!))
+        {
+            return false;
+        }
+
         return EqualityComparer<TId>.Default.Equals(Id, other.Id);
     }
 

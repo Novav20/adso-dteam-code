@@ -2,10 +2,11 @@ namespace Dteam.Shared.Results;
 
 public enum ErrorType
 {
-    Validation = 0,
-    NotFound = 1,
-    Conflict = 2,
-    Unauthorized = 3,
-    Forbidden = 4,
-    Failure = 5
+    None = 0,
+    Validation = 1,
+    NotFound = 2,
+    Conflict = 3,
+    Unauthorized = 4,
+    Forbidden = 5,
+    Failure = 6
 }
