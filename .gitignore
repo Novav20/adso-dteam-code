@@ -18,6 +18,7 @@ coverage/
 *.coverage
 *.coveragexml
 StrykerOutput/
+*.feature.cs
 
 # Local secrets & environment
 .env

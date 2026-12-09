@@ -9,6 +9,8 @@
     <NuGetAuditLevel>high</NuGetAuditLevel>
     <AnalysisLevel>latest</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <!-- Safe NuGet & License Policy: ban AutoMapper, MediatR, FluentAssertions (v8+), MassTransit (v9+) -->

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Portable pre-push hook: validates devlog if ../sena-evidence is present,
-# and runs dotnet build --no-restore on Dteam.slnx.
+# Portable pre-push hook: validates devlog, SSOT generator parity (if sibling repos exist),
+# formatting, and dotnet build --no-restore on Dteam.slnx.
 
 PY_CMD=""
 if command -v python3 >/dev/null 2>&1; then
@@ -15,4 +15,10 @@ else
   echo "INFO: ../sena-evidence not found (standalone clone); skipping devlog check."
 fi
 
+if [ -n "$PY_CMD" ] && [ -d "../adso-dteam-docs" ]; then
+  "$PY_CMD" "scripts/generate_contracts_enums.py" --check || exit 1
+  "$PY_CMD" "scripts/generate_gherkin_features.py" --check || exit 1
+fi
+
 dotnet build Dteam.slnx --no-restore --nologo -v quiet || exit 1
+dotnet format Dteam.slnx --verify-no-changes --no-restore || exit 1

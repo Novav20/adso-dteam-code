@@ -28,6 +28,9 @@ jobs:
       - name: Restore & Build (Warnings as Errors + NuGetAudit)
         run: dotnet build Dteam.slnx --configuration Release
 
+      - name: Enforce .editorconfig formatting
+        run: dotnet format Dteam.slnx --verify-no-changes --no-restore
+
       - name: Test
         run: dotnet test Dteam.slnx --configuration Release --no-build
 
