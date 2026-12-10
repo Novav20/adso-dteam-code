@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Pre-§4.2 Gate: `maui` workload is not installed in this environment.
+  <!-- Pre-Section 4.2 Gate: `maui` workload is not installed in this environment.
        When `dotnet workload install maui` is available, switch to Microsoft.NET.Sdk.Razor + UseMaui=true
        and <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-windows10.0.19041.0</TargetFrameworks>. -->
   <ItemGroup>

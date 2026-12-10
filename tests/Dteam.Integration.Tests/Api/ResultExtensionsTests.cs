@@ -1,4 +1,4 @@
-using Dteam.Api.Extensions;
+using Dteam.Shared.Http;
 using Dteam.Shared.Results;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Shouldly;

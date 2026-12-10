@@ -1,33 +1,39 @@
 using Dteam.Shared.Results;
+using Microsoft.AspNetCore.Http;
 
-namespace Dteam.Api.Extensions;
+namespace Dteam.Shared.Http;
 
 public static class ResultExtensions
 {
     public static IResult ToProblemDetails(this Result result)
     {
-        if (result.IsSuccess)
+        if (result.IsSuccess || result.Error is null)
         {
             throw new InvalidOperationException("Cannot convert a successful Result to ProblemDetails.");
         }
 
-        var (statusCode, title) = result.Error.Type switch
+        return result.Error.ToProblemDetails();
+    }
+
+    public static IResult ToProblemDetails(this Error error)
+    {
+        (int statusCode, string title) = error.Type switch
         {
             ErrorType.Validation => (StatusCodes.Status400BadRequest, "Bad Request"),
             ErrorType.Unauthorized => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "Forbidden"),
             ErrorType.NotFound => (StatusCodes.Status404NotFound, "Not Found"),
             ErrorType.Conflict => (StatusCodes.Status409Conflict, "Conflict"),
-            _ => (StatusCodes.Status500InternalServerError, "Internal Server Error")
+            _ => (StatusCodes.Status500InternalServerError, "Internal Server Error"),
         };
 
-        return Results.Problem(
+        return TypedResults.Problem(
             statusCode: statusCode,
             title: title,
-            detail: result.Error.Description,
+            detail: error.Description,
             extensions: new Dictionary<string, object?>
             {
-                ["errorCode"] = result.Error.Code
+                ["errorCode"] = error.Code,
             });
     }
 }
