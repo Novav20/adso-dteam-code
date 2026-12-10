@@ -1,6 +1,8 @@
+using Dteam.Shared.Results;
 using Dteam.Taxonomy.Application;
 using Dteam.Taxonomy.Domain;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Dteam.Taxonomy.Infrastructure;
 
@@ -30,5 +32,16 @@ internal sealed class EquipmentClassRepository(TaxonomyDbContext db) : IEquipmen
 
     public void Remove(EquipmentClass entity) => db.EquipmentClasses.Remove(entity);
 
-    public Task SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
+    public async Task<Result> SaveChangesAsync(string classNameForConflict, CancellationToken ct = default)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return Result.Success();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            return Result.Failure(TaxonomyErrors.DuplicateClassName(classNameForConflict));
+        }
+    }
 }

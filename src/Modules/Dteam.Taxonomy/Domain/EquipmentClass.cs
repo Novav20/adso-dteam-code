@@ -1,8 +1,9 @@
+using Dteam.Shared.Kernel;
 using Dteam.Shared.Results;
 
 namespace Dteam.Taxonomy.Domain;
 
-internal sealed class EquipmentClass
+internal sealed class EquipmentClass : Entity<Guid>
 {
     public const int ClassNameMaxLength = 120;
     public const int DescriptionMaxLength = 255;
@@ -17,14 +18,12 @@ internal sealed class EquipmentClass
         string className,
         string? description,
         string? manufacturerStandard)
+        : base(id)
     {
-        Id = id;
         ClassName = className;
         Description = description;
         ManufacturerStandard = manufacturerStandard;
     }
-
-    public Guid Id { get; private set; }
 
     public string ClassName { get; private set; } = string.Empty;
     public string? Description { get; private set; }
@@ -73,34 +72,22 @@ internal sealed class EquipmentClass
     {
         if (string.IsNullOrWhiteSpace(className))
         {
-            return Result.Failure(new Error(
-                "TAX.EQUIPMENT_CLASS.CLASS_NAME_REQUIRED",
-                "Equipment class name is required.",
-                ErrorType.Validation));
+            return Result.Failure(TaxonomyErrors.ClassNameRequired);
         }
 
         if (className.Trim().Length > ClassNameMaxLength)
         {
-            return Result.Failure(new Error(
-                "TAX.EQUIPMENT_CLASS.CLASS_NAME_TOO_LONG",
-                $"Equipment class name must not exceed {ClassNameMaxLength} characters.",
-                ErrorType.Validation));
+            return Result.Failure(TaxonomyErrors.ClassNameTooLong);
         }
 
         if (description is not null && description.Trim().Length > DescriptionMaxLength)
         {
-            return Result.Failure(new Error(
-                "TAX.EQUIPMENT_CLASS.DESCRIPTION_TOO_LONG",
-                $"Description must not exceed {DescriptionMaxLength} characters.",
-                ErrorType.Validation));
+            return Result.Failure(TaxonomyErrors.DescriptionTooLong);
         }
 
         if (manufacturerStandard is not null && manufacturerStandard.Trim().Length > ManufacturerStandardMaxLength)
         {
-            return Result.Failure(new Error(
-                "TAX.EQUIPMENT_CLASS.STANDARD_TOO_LONG",
-                $"Manufacturer standard must not exceed {ManufacturerStandardMaxLength} characters.",
-                ErrorType.Validation));
+            return Result.Failure(TaxonomyErrors.StandardTooLong);
         }
 
         return Result.Success();

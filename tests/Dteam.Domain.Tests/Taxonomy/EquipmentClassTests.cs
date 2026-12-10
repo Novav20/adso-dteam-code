@@ -17,7 +17,7 @@ public sealed class EquipmentClassTests
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.ShouldNotBeNull();
-        result.Value!.Id.ShouldNotBe(Guid.Empty);
+        result.Value.Id.ShouldNotBe(Guid.Empty);
         result.Value.ClassName.ShouldBe("Centrifugal Pump");
         result.Value.Description.ShouldBe("API 610 process pump");
         result.Value.ManufacturerStandard.ShouldBe("API 610");
@@ -31,7 +31,7 @@ public sealed class EquipmentClassTests
         Result<EquipmentClass> result = EquipmentClass.Create(className);
 
         result.IsFailure.ShouldBeTrue();
-        result.Error!.Code.ShouldBe("TAX.EQUIPMENT_CLASS.CLASS_NAME_REQUIRED");
+        result.Error!.Code.ShouldBe(TaxonomyErrors.ClassNameRequired.Code);
         result.Error.Type.ShouldBe(ErrorType.Validation);
     }
 
@@ -42,7 +42,29 @@ public sealed class EquipmentClassTests
         Result<EquipmentClass> result = EquipmentClass.Create(tooLong);
 
         result.IsFailure.ShouldBeTrue();
-        result.Error!.Code.ShouldBe("TAX.EQUIPMENT_CLASS.CLASS_NAME_TOO_LONG");
+        result.Error!.Code.ShouldBe(TaxonomyErrors.ClassNameTooLong.Code);
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    [Fact]
+    public void Create_WithDescriptionExceedingMaxLength_ShouldFailValidation()
+    {
+        string tooLong = new('D', EquipmentClass.DescriptionMaxLength + 1);
+        Result<EquipmentClass> result = EquipmentClass.Create("Pump", tooLong);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Code.ShouldBe(TaxonomyErrors.DescriptionTooLong.Code);
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    [Fact]
+    public void Create_WithManufacturerStandardExceedingMaxLength_ShouldFailValidation()
+    {
+        string tooLong = new('S', EquipmentClass.ManufacturerStandardMaxLength + 1);
+        Result<EquipmentClass> result = EquipmentClass.Create("Pump", null, tooLong);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Code.ShouldBe(TaxonomyErrors.StandardTooLong.Code);
         result.Error.Type.ShouldBe(ErrorType.Validation);
     }
 
@@ -56,6 +78,17 @@ public sealed class EquipmentClassTests
         entity.ClassName.ShouldBe("Positive Displacement Pump");
         entity.Description.ShouldBe("Updated");
         entity.ManufacturerStandard.ShouldBe("API 674");
+    }
+
+    [Fact]
+    public void Update_WithInvalidClassName_ShouldFailAndPreserveOriginalState()
+    {
+        EquipmentClass entity = EquipmentClass.Create("Original Pump", "Desc", "API 610").Value!;
+        Result update = entity.Update("   ");
+
+        update.IsFailure.ShouldBeTrue();
+        update.Error!.Code.ShouldBe(TaxonomyErrors.ClassNameRequired.Code);
+        entity.ClassName.ShouldBe("Original Pump");
     }
 
     [Fact]

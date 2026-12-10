@@ -9,18 +9,15 @@ internal sealed class EquipmentClassService(IEquipmentClassRepository repository
     public async Task<IReadOnlyList<EquipmentClassDto>> ListAsync(CancellationToken ct = default)
     {
         IReadOnlyList<EquipmentClass> items = await repository.ListAsync(ct);
-        return [.. items.Select(e => new EquipmentClassDto(e.Id, e.ClassName, e.Description, e.ManufacturerStandard))];
+        return [.. items.Select(ToDto)];
     }
 
     public async Task<Result<EquipmentClassDto>> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         EquipmentClass? entity = await repository.GetByIdAsync(id, ct);
         return entity is null
-            ? Result.Failure<EquipmentClassDto>(new Error(
-                "TAX.EQUIPMENT_CLASS.NOT_FOUND",
-                $"Equipment class '{id}' was not found.",
-                ErrorType.NotFound))
-            : Result.Success(new EquipmentClassDto(entity.Id, entity.ClassName, entity.Description, entity.ManufacturerStandard));
+            ? Result.Failure<EquipmentClassDto>(TaxonomyErrors.NotFound(id))
+            : Result.Success(ToDto(entity));
     }
 
     public async Task<Result<EquipmentClassDto>> CreateAsync(CreateEquipmentClassRequest request, CancellationToken ct = default)
@@ -38,17 +35,14 @@ internal sealed class EquipmentClassService(IEquipmentClassRepository repository
         EquipmentClass entity = created.Value!;
         if (await repository.ExistsByClassNameAsync(entity.ClassName, ct: ct))
         {
-            return Result.Failure<EquipmentClassDto>(new Error(
-                "TAX.EQUIPMENT_CLASS.DUPLICATE_CLASS_NAME",
-                $"Equipment class '{entity.ClassName}' already exists.",
-                ErrorType.Conflict));
+            return Result.Failure<EquipmentClassDto>(TaxonomyErrors.DuplicateClassName(entity.ClassName));
         }
 
         repository.Add(entity);
-        await repository.SaveChangesAsync(ct);
-
-        return Result.Success(
-            new EquipmentClassDto(entity.Id, entity.ClassName, entity.Description, entity.ManufacturerStandard));
+        Result saved = await repository.SaveChangesAsync(entity.ClassName, ct);
+        return saved.IsFailure
+            ? Result.Failure<EquipmentClassDto>(saved.Error!)
+            : Result.Success(ToDto(entity));
     }
 
     public async Task<Result<EquipmentClassDto>> UpdateAsync(
@@ -59,10 +53,7 @@ internal sealed class EquipmentClassService(IEquipmentClassRepository repository
         EquipmentClass? entity = await repository.GetByIdAsync(id, ct);
         if (entity is null)
         {
-            return Result.Failure<EquipmentClassDto>(new Error(
-                "TAX.EQUIPMENT_CLASS.NOT_FOUND",
-                $"Equipment class '{id}' was not found.",
-                ErrorType.NotFound));
+            return Result.Failure<EquipmentClassDto>(TaxonomyErrors.NotFound(id));
         }
 
         Result updated = entity.Update(request.ClassName, request.Description, request.ManufacturerStandard);
@@ -73,15 +64,13 @@ internal sealed class EquipmentClassService(IEquipmentClassRepository repository
 
         if (await repository.ExistsByClassNameAsync(entity.ClassName, excludeId: id, ct: ct))
         {
-            return Result.Failure<EquipmentClassDto>(new Error(
-                "TAX.EQUIPMENT_CLASS.DUPLICATE_CLASS_NAME",
-                $"Equipment class '{entity.ClassName}' already exists.",
-                ErrorType.Conflict));
+            return Result.Failure<EquipmentClassDto>(TaxonomyErrors.DuplicateClassName(entity.ClassName));
         }
 
-        await repository.SaveChangesAsync(ct);
-        return Result.Success(
-            new EquipmentClassDto(entity.Id, entity.ClassName, entity.Description, entity.ManufacturerStandard));
+        Result saved = await repository.SaveChangesAsync(entity.ClassName, ct);
+        return saved.IsFailure
+            ? Result.Failure<EquipmentClassDto>(saved.Error!)
+            : Result.Success(ToDto(entity));
     }
 
     public async Task<Result> DeleteAsync(Guid id, CancellationToken ct = default)
@@ -89,14 +78,13 @@ internal sealed class EquipmentClassService(IEquipmentClassRepository repository
         EquipmentClass? entity = await repository.GetByIdAsync(id, ct);
         if (entity is null)
         {
-            return Result.Failure(new Error(
-                "TAX.EQUIPMENT_CLASS.NOT_FOUND",
-                $"Equipment class '{id}' was not found.",
-                ErrorType.NotFound));
+            return Result.Failure(TaxonomyErrors.NotFound(id));
         }
 
         repository.Remove(entity);
-        await repository.SaveChangesAsync(ct);
-        return Result.Success();
+        return await repository.SaveChangesAsync(entity.ClassName, ct);
     }
+
+    private static EquipmentClassDto ToDto(EquipmentClass entity) =>
+        new(entity.Id, entity.ClassName, entity.Description, entity.ManufacturerStandard);
 }

@@ -123,6 +123,8 @@ public sealed class ArchitectureTests
                 .ResideInNamespaceStartingWith($"{modulePrefix}.Domain")
                 .Or()
                 .ResideInNamespaceStartingWith($"{modulePrefix}.Infrastructure")
+                .And()
+                .DoNotResideInNamespaceStartingWith($"{modulePrefix}.Infrastructure.Migrations")
                 .Should()
                 .NotBePublic()
                 .GetResult();
