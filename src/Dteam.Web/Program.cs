@@ -1,4 +1,5 @@
 using Dteam.Web.Components;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,22 @@ app.UseRequestLocalization(localizationOptions);
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redirectUri) =>
+{
+    if (!string.IsNullOrWhiteSpace(culture) && supportedCultures.Contains(culture, StringComparer.OrdinalIgnoreCase))
+    {
+        context.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
+            new CookieOptions { Path = "/", IsEssential = true, SameSite = SameSiteMode.Lax });
+    }
+
+    var target = !string.IsNullOrWhiteSpace(redirectUri) && Uri.IsWellFormedUriString(redirectUri, UriKind.Relative)
+        ? redirectUri
+        : "/";
+
+    return Results.LocalRedirect(target);
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
