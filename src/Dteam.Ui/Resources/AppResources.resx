@@ -166,4 +166,37 @@
   <data name="NotFoundMessage" xml:space="preserve">
     <value>The requested view could not be found.</value>
   </data>
+  <data name="ErrorPageTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>An unexpected error occurred while processing your request.</value>
+  </data>
+  <data name="ErrorRequestId" xml:space="preserve">
+    <value>Request ID:</value>
+  </data>
+  <data name="ReconnectRejoining" xml:space="preserve">
+    <value>Rejoining the server...</value>
+  </data>
+  <data name="ReconnectRetrying" xml:space="preserve">
+    <value>Rejoin failed... retrying in</value>
+  </data>
+  <data name="ReconnectSeconds" xml:space="preserve">
+    <value>seconds.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>Failed to rejoin. Please retry or reload the page.</value>
+  </data>
+  <data name="ReconnectRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="ReconnectPaused" xml:space="preserve">
+    <value>The session has been paused by the server.</value>
+  </data>
+  <data name="ReconnectResumeFailed" xml:space="preserve">
+    <value>Failed to resume the session. Please retry or reload the page.</value>
+  </data>
+  <data name="ReconnectResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
 </root>

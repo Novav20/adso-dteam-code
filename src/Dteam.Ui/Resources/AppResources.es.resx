@@ -166,4 +166,37 @@
   <data name="NotFoundMessage" xml:space="preserve">
     <value>No se encontró la vista solicitada.</value>
   </data>
+  <data name="ErrorPageTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Ocurrió un error inesperado al procesar la solicitud.</value>
+  </data>
+  <data name="ErrorRequestId" xml:space="preserve">
+    <value>ID de solicitud:</value>
+  </data>
+  <data name="ReconnectRejoining" xml:space="preserve">
+    <value>Reconectando con el servidor...</value>
+  </data>
+  <data name="ReconnectRetrying" xml:space="preserve">
+    <value>Reconexión fallida... reintentando en</value>
+  </data>
+  <data name="ReconnectSeconds" xml:space="preserve">
+    <value>segundos.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>No se pudo reconectar. Reintenta o recarga la página.</value>
+  </data>
+  <data name="ReconnectRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="ReconnectPaused" xml:space="preserve">
+    <value>La sesión fue pausada por el servidor.</value>
+  </data>
+  <data name="ReconnectResumeFailed" xml:space="preserve">
+    <value>No se pudo reanudar la sesión. Reintenta o recarga la página.</value>
+  </data>
+  <data name="ReconnectResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
 </root>

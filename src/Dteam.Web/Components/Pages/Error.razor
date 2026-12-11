@@ -1,16 +1,17 @@
 ﻿@page "/Error"
 @using System.Diagnostics
+@inject IStringLocalizer<AppResources> Localizer
 
-<PageTitle>Error</PageTitle>
+<PageTitle>@Localizer["ErrorPageTitle"]</PageTitle>
 
 <section style="padding: var(--dt-space-6); color: var(--dt-color-text-primary);">
-    <h1 style="color: var(--dt-color-alarm-critical); margin-bottom: var(--dt-space-2);">Error</h1>
-    <p style="color: var(--dt-color-text-secondary);">Unexpected server error.</p>
+    <h1 style="color: var(--dt-color-alarm-critical); margin-bottom: var(--dt-space-2);">@Localizer["ErrorPageTitle"]</h1>
+    <p style="color: var(--dt-color-text-muted);">@Localizer["ErrorUnexpected"]</p>
 
     @if (ShowRequestId)
     {
         <p style="margin-top: var(--dt-space-3);">
-            <strong>ID:</strong> <code>@RequestId</code>
+            <strong>@Localizer["ErrorRequestId"]</strong> <code>@RequestId</code>
         </p>
     }
 </section>
