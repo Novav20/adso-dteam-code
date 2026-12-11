@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Dteam.Ui\Dteam.Ui.csproj" />
     <ProjectReference Include="..\..\src\Modules\Dteam.Taxonomy\Dteam.Taxonomy.csproj" />
     <ProjectReference Include="..\..\src\Modules\Dteam.Maintenance\Dteam.Maintenance.csproj" />
     <ProjectReference Include="..\..\src\Modules\Dteam.Inventory\Dteam.Inventory.csproj" />

@@ -1,27 +1,61 @@
 using Dteam.Web.Components;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.AddServiceDefaults();
 
-// Add services to the container.
+builder.Services.AddLocalization();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+string[] supportedCultures = ["es-CO", "en-US"];
+var localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture(supportedCultures[0])
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures);
+app.UseRequestLocalization(localizationOptions);
 
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redirectUri) =>
+{
+    if (!string.IsNullOrWhiteSpace(culture) && supportedCultures.Contains(culture, StringComparer.OrdinalIgnoreCase))
+    {
+        context.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
+            new CookieOptions
+            {
+                Path = "/",
+                IsEssential = true,
+                HttpOnly = true,
+                Secure = context.Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+            });
+    }
+
+    var target = !string.IsNullOrWhiteSpace(redirectUri)
+        && redirectUri.StartsWith('/')
+        && !redirectUri.StartsWith("//", StringComparison.Ordinal)
+        && !redirectUri.StartsWith("/\\", StringComparison.Ordinal)
+        ? redirectUri
+        : "/";
+
+    return Results.LocalRedirect(target);
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

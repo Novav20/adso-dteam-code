@@ -1,0 +1,73 @@
+.dt-demo-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dt-space-4);
+    padding: var(--dt-space-4);
+    background-color: var(--dt-color-surface-base);
+    color: var(--dt-color-text-primary);
+    border-radius: var(--dt-radius-lg);
+}
+
+.dt-demo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--dt-space-3);
+}
+
+.dt-demo-meta {
+    margin: 0;
+    color: var(--dt-color-text-muted);
+    font-size: var(--dt-font-body-md);
+}
+
+.dt-demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dt-space-2);
+}
+
+.dt-demo-lang {
+    display: inline-flex;
+    gap: var(--dt-space-2);
+}
+
+.dt-demo-canvas-frame {
+    height: 520px;
+}
+
+.dt-demo-icons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dt-space-3);
+}
+
+.dt-demo-icon-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--dt-space-4);
+}
+
+.dt-demo-icon-card {
+    padding: var(--dt-space-4);
+    background-color: var(--dt-color-surface-card);
+    border: 1px solid var(--dt-color-border-subtle);
+    border-radius: var(--dt-radius-md);
+}
+
+.dt-demo-icon-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dt-space-4);
+}
+
+.dt-demo-icon-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--dt-space-2);
+    font-family: var(--dt-font-family-mono);
+    font-size: var(--dt-font-caption);
+    color: var(--dt-color-text-body);
+}

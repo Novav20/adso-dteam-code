@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>DTEAM — Gemelo Digital EAM</value>
+  </data>
+  <data name="NavBrand" xml:space="preserve">
+    <value>DTEAM</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="NavCanvasDemo" xml:space="preserve">
+    <value>Demo Lienzo 2D</value>
+  </data>
+  <data name="NavMenuToggle" xml:space="preserve">
+    <value>Alternar menú de navegación</value>
+  </data>
+  <data name="HomeHeading" xml:space="preserve">
+    <value>Plataforma de Activos Industriales DTEAM</value>
+  </data>
+  <data name="HomeSubtitle" xml:space="preserve">
+    <value>Gemelo Digital HPHMI 2D-First y Gestión de Activos Empresariales</value>
+  </data>
+  <data name="HomeOpenCanvasDemo" xml:space="preserve">
+    <value>Abrir Demo de Lienzo 2D</value>
+  </data>
+  <data name="CanvasAriaLabel" xml:space="preserve">
+    <value>Visor esquemático de planta 2D</value>
+  </data>
+  <data name="CanvasResetView" xml:space="preserve">
+    <value>Restablecer vista</value>
+  </data>
+  <data name="CanvasDemoPageTitle" xml:space="preserve">
+    <value>Base de Lienzo 2D</value>
+  </data>
+  <data name="CanvasDemoHeading" xml:space="preserve">
+    <value>Base de CanvasViewport2D e Iconografía</value>
+  </data>
+  <data name="CanvasDemoSimulateBurst" xml:space="preserve">
+    <value>Simular ráfaga de telemetría</value>
+  </data>
+  <data name="CanvasDemoToggleTheme" xml:space="preserve">
+    <value>Cambiar tema</value>
+  </data>
+  <data name="CanvasDemoSelectedAsset" xml:space="preserve">
+    <value>Activo seleccionado</value>
+  </data>
+  <data name="CanvasDemoNoneSelected" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="CanvasDemoIconsHeading" xml:space="preserve">
+    <value>Iconografía Sprite y Marcadores</value>
+  </data>
+  <data name="CanvasDemoRegisteredIcons" xml:space="preserve">
+    <value>Iconos registrados en sprite SVG</value>
+  </data>
+  <data name="CanvasDemoPlaceholderIcons" xml:space="preserve">
+    <value>Marcadores de respaldo no registrados</value>
+  </data>
+  <data name="CanvasDemoLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="CanvasDemoLanguageEs" xml:space="preserve">
+    <value>Español (CO)</value>
+  </data>
+  <data name="CanvasDemoLanguageEn" xml:space="preserve">
+    <value>English (US)</value>
+  </data>
+  <data name="CanvasDemoStatusNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="CanvasDemoStatusWarning" xml:space="preserve">
+    <value>Advertencia</value>
+  </data>
+  <data name="CanvasDemoStatusCritical" xml:space="preserve">
+    <value>Crítico</value>
+  </data>
+  <data name="IconLotoLockedTitle" xml:space="preserve">
+    <value>Bloqueo LOTO activo</value>
+  </data>
+  <data name="IconHotWorkTitle" xml:space="preserve">
+    <value>Permiso de trabajo en caliente</value>
+  </data>
+  <data name="IconWifiOffTitle" xml:space="preserve">
+    <value>Modo sin conexión</value>
+  </data>
+  <data name="IconLayersTitle" xml:space="preserve">
+    <value>Capas espaciales</value>
+  </data>
+  <data name="IconPumpTitle" xml:space="preserve">
+    <value>Bomba centrífuga</value>
+  </data>
+  <data name="IconTankFarmTitle" xml:space="preserve">
+    <value>Patio de tanques</value>
+  </data>
+  <data name="IconLotoValveMainTitle" xml:space="preserve">
+    <value>Válvula principal LOTO</value>
+  </data>
+  <data name="ErrorUnhandled" xml:space="preserve">
+    <value>Ha ocurrido un error no controlado.</value>
+  </data>
+  <data name="ErrorReload" xml:space="preserve">
+    <value>Recargar</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Página no encontrada</value>
+  </data>
+  <data name="NotFoundMessage" xml:space="preserve">
+    <value>No se encontró la vista solicitada.</value>
+  </data>
+  <data name="ErrorPageTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorUnexpected" xml:space="preserve">
+    <value>Ocurrió un error inesperado al procesar la solicitud.</value>
+  </data>
+  <data name="ErrorRequestId" xml:space="preserve">
+    <value>ID de solicitud:</value>
+  </data>
+  <data name="ReconnectRejoining" xml:space="preserve">
+    <value>Reconectando con el servidor...</value>
+  </data>
+  <data name="ReconnectRetrying" xml:space="preserve">
+    <value>Reconexión fallida... reintentando en</value>
+  </data>
+  <data name="ReconnectSeconds" xml:space="preserve">
+    <value>segundos.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>No se pudo reconectar. Reintenta o recarga la página.</value>
+  </data>
+  <data name="ReconnectRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="ReconnectPaused" xml:space="preserve">
+    <value>La sesión fue pausada por el servidor.</value>
+  </data>
+  <data name="ReconnectResumeFailed" xml:space="preserve">
+    <value>No se pudo reanudar la sesión. Reintenta o recarga la página.</value>
+  </data>
+  <data name="ReconnectResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+</root>

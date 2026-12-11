@@ -1,0 +1,249 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JsRuntime
+@inject IStringLocalizer<AppResources> Localizer
+
+<div class="dt-canvas-viewport" role="region" aria-label="@ResolvedAriaLabel">
+    <div class="dt-canvas-hud">
+        <button type="button"
+                class="dt-canvas-hud-btn"
+                title="@Localizer["CanvasResetView"]"
+                @onclick="() => ResetViewAsync().AsTask()">
+            <DteamIcon Name="home" Size="16" />
+            <span>@Localizer["CanvasResetView"]</span>
+        </button>
+    </div>
+    <div class="dt-canvas-stage" @ref="_viewportHost">
+        @((MarkupString)SvgContent)
+    </div>
+</div>
+
+@code {
+    private const string _jsModulePath = "./_content/Dteam.Ui/js/canvasViewport2d.js";
+
+    private ElementReference _viewportHost;
+    private IJSObjectReference? _jsModule;
+    private DotNetObjectReference<CanvasViewport2D>? _dotNetRef;
+    private CanvasStateCoalescer? _coalescer;
+    private bool _needsInitialRender = true;
+    private bool _isAttached;
+    private bool _disposed;
+    private string? _renderedSvgContent;
+    private string? _renderedAriaLabel;
+
+    [Parameter, EditorRequired]
+    public string SvgContent { get; set; } = string.Empty;
+
+    [Parameter]
+    public double ZoomScale { get; set; } = 1.0;
+
+    [Parameter]
+    public double MinZoom { get; set; } = 0.65;
+
+    [Parameter]
+    public double MaxZoom { get; set; } = 15.0;
+
+    [Parameter]
+    public int CoalesceWindowMs { get; set; } = 32;
+
+    [Parameter]
+    public string? FunctionalLocationCode { get; set; }
+
+    [Parameter]
+    public string? SelectedEquipmentTag { get; set; }
+
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnEquipmentSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnEmptyCanvasClicked { get; set; }
+
+    private string ResolvedAriaLabel => string.IsNullOrWhiteSpace(AriaLabel)
+        ? Localizer["CanvasAriaLabel"].Value
+        : AriaLabel;
+
+    protected override void OnParametersSet()
+    {
+        if (_coalescer is null)
+        {
+            int clampedMs = Math.Clamp(
+                CoalesceWindowMs,
+                (int)CanvasStateCoalescer.MinWindow.TotalMilliseconds,
+                (int)CanvasStateCoalescer.MaxWindow.TotalMilliseconds);
+            _coalescer = new CanvasStateCoalescer(
+                FlushAssetStatesToDomAsync,
+                TimeSpan.FromMilliseconds(clampedMs));
+        }
+    }
+
+    protected override bool ShouldRender()
+    {
+        if (_needsInitialRender)
+        {
+            return true;
+        }
+
+        return !string.Equals(_renderedSvgContent, SvgContent, StringComparison.Ordinal)
+            || !string.Equals(_renderedAriaLabel, ResolvedAriaLabel, StringComparison.Ordinal);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        bool svgChanged = !string.Equals(_renderedSvgContent, SvgContent, StringComparison.Ordinal);
+        _needsInitialRender = false;
+        _renderedSvgContent = SvgContent;
+        _renderedAriaLabel = ResolvedAriaLabel;
+
+        if (_jsModule is null)
+        {
+            _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", _jsModulePath);
+            _dotNetRef = DotNetObjectReference.Create(this);
+        }
+
+        if (firstRender || svgChanged || !_isAttached)
+        {
+            await _jsModule.InvokeVoidAsync(
+                "attach",
+                _viewportHost,
+                _dotNetRef,
+                new { minZoom = MinZoom, maxZoom = MaxZoom });
+            _isAttached = true;
+        }
+    }
+
+    public async ValueTask ResetViewAsync()
+    {
+        if (_disposed || _jsModule is null || !_isAttached)
+        {
+            return;
+        }
+
+        try
+        {
+            await _jsModule.InvokeVoidAsync("resetView", _viewportHost);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    public ValueTask BatchUpdateAssetStatesAsync(
+        IReadOnlyDictionary<string, string> updates,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(updates);
+
+        if (_disposed || _coalescer is null || updates.Count == 0)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        _coalescer.EnqueueBatch(updates);
+        return ValueTask.CompletedTask;
+    }
+
+    public void QueueAssetState(string assetId, string status)
+    {
+        if (_disposed || _coalescer is null)
+        {
+            return;
+        }
+
+        _coalescer.Enqueue(assetId, status);
+    }
+
+    [JSInvokable]
+    public Task NotifyEquipmentSelected(string equipmentTag)
+    {
+        return OnEquipmentSelected.HasDelegate
+            ? OnEquipmentSelected.InvokeAsync(equipmentTag)
+            : Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public Task NotifyEmptyCanvasClicked()
+    {
+        return OnEmptyCanvasClicked.HasDelegate
+            ? OnEmptyCanvasClicked.InvokeAsync()
+            : Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        if (_coalescer is not null)
+        {
+            await _coalescer.DisposeAsync();
+        }
+
+        if (_jsModule is not null)
+        {
+            try
+            {
+                if (_isAttached)
+                {
+                    await _jsModule.InvokeVoidAsync("detach", _viewportHost);
+                }
+
+                await _jsModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (TaskCanceledException)
+            {
+            }
+        }
+
+        _dotNetRef?.Dispose();
+    }
+
+    private async ValueTask FlushAssetStatesToDomAsync(
+        IReadOnlyDictionary<string, string> batch,
+        CancellationToken cancellationToken)
+    {
+        if (_disposed || _jsModule is null || !_isAttached || batch.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await InvokeAsync(async () =>
+            {
+                if (_disposed || _jsModule is null || !_isAttached)
+                {
+                    return;
+                }
+
+                await _jsModule.InvokeVoidAsync("applyAssetStates", cancellationToken, _viewportHost, batch);
+            });
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+}
