@@ -37,10 +37,20 @@ app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redire
         context.Response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture, culture)),
-            new CookieOptions { Path = "/", IsEssential = true, SameSite = SameSiteMode.Lax });
+            new CookieOptions
+            {
+                Path = "/",
+                IsEssential = true,
+                HttpOnly = true,
+                Secure = context.Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
+            });
     }
 
-    var target = !string.IsNullOrWhiteSpace(redirectUri) && Uri.IsWellFormedUriString(redirectUri, UriKind.Relative)
+    var target = !string.IsNullOrWhiteSpace(redirectUri)
+        && redirectUri.StartsWith('/')
+        && !redirectUri.StartsWith("//", StringComparison.Ordinal)
+        && !redirectUri.StartsWith("/\\", StringComparison.Ordinal)
         ? redirectUri
         : "/";
 
