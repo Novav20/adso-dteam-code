@@ -1,0 +1,206 @@
+@page "/canvas-demo"
+@rendermode InteractiveServer
+@inject IStringLocalizer<AppResources> Localizer
+
+<PageTitle>@Localizer["CanvasDemoPageTitle"]</PageTitle>
+
+<section class="dt-demo-shell" data-theme="@(_isDarkTheme ? "dark" : null)">
+    <header class="dt-demo-toolbar">
+        <div>
+            <h1>@Localizer["CanvasDemoHeading"]</h1>
+            <p class="dt-demo-meta">
+                @Localizer["CanvasDemoSelectedAsset"]:
+                <strong>@(_selectedTag ?? Localizer["CanvasDemoNoneSelected"].Value)</strong>
+            </p>
+        </div>
+        <div class="dt-demo-actions">
+            <button type="button" class="dt-btn dt-btn-primary" @onclick="SimulateTelemetryBurstAsync">
+                <DteamIcon Name="sync-pending" Size="16" />
+                <span>@Localizer["CanvasDemoSimulateBurst"]</span>
+            </button>
+            <button type="button" class="dt-btn" @onclick="ResetCanvasAsync">
+                <DteamIcon Name="home" Size="16" />
+                <span>@Localizer["CanvasResetView"]</span>
+            </button>
+            <button type="button" class="dt-btn" @onclick="ToggleTheme">
+                <DteamIcon Name="layers" Size="16" />
+                <span>@Localizer["CanvasDemoToggleTheme"]</span>
+            </button>
+            <span class="dt-demo-lang" aria-label="@Localizer["CanvasDemoLanguage"]">
+                <a class="dt-btn" href="/canvas-demo?culture=es-CO&ui-culture=es-CO">@Localizer["CanvasDemoLanguageEs"]</a>
+                <a class="dt-btn" href="/canvas-demo?culture=en-US&ui-culture=en-US">@Localizer["CanvasDemoLanguageEn"]</a>
+            </span>
+        </div>
+    </header>
+
+    <div class="dt-demo-canvas-frame">
+        <CanvasViewport2D @ref="_canvasRef"
+                          SvgContent="@_samplePlantSvg"
+                          SelectedEquipmentTag="@_selectedTag"
+                          OnEquipmentSelected="HandleEquipmentSelected"
+                          OnEmptyCanvasClicked="HandleEmptyCanvasClicked" />
+    </div>
+
+    <section class="dt-demo-icons" aria-label="@Localizer["CanvasDemoIconsHeading"]">
+        <h2>@Localizer["CanvasDemoIconsHeading"]</h2>
+        <div class="dt-demo-icon-groups">
+            <div class="dt-demo-icon-card">
+                <h3>@Localizer["CanvasDemoRegisteredIcons"]</h3>
+                <div class="dt-demo-icon-row">
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="loto-locked" Size="24" Title="@Localizer["IconLotoLockedTitle"]" />
+                        <code>loto-locked</code>
+                    </span>
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="hot-work" Size="24" Title="@Localizer["IconHotWorkTitle"]" />
+                        <code>hot-work</code>
+                    </span>
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="wifi-off" Size="24" Title="@Localizer["IconWifiOffTitle"]" />
+                        <code>wifi-off</code>
+                    </span>
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="layers" Size="24" Title="@Localizer["IconLayersTitle"]" />
+                        <code>layers</code>
+                    </span>
+                </div>
+            </div>
+            <div class="dt-demo-icon-card">
+                <h3>@Localizer["CanvasDemoPlaceholderIcons"]</h3>
+                <div class="dt-demo-icon-row">
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="pump" Size="24" Title="@Localizer["IconPumpTitle"]" />
+                        <code>pump</code>
+                    </span>
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="tank-farm" Size="24" Title="@Localizer["IconTankFarmTitle"]" />
+                        <code>tank-farm</code>
+                    </span>
+                    <span class="dt-demo-icon-item">
+                        <DteamIcon Name="loto-valve-main" Size="24" Title="@Localizer["IconLotoValveMainTitle"]" />
+                        <code>loto-valve-main</code>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+@code {
+    private const string _samplePlantSvg = """
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img">
+          <g id="L-CIVL-BOTM" class="dt-layer-civl-botm">
+            <rect id="L-CIVL-PROP" x="30" y="30" width="940" height="480" rx="8"
+                  fill="var(--dt-color-canvas-bund-floor)" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="2" />
+            <polygon id="DIKE-SW" class="dt-safety-containment" data-cmp-id="CMP-EQP-CIVIL" data-func-loc="TFA-TKF-SW" data-zone-id="SW"
+                     points="70,80 420,80 420,440 70,440"
+                     fill="var(--dt-color-canvas-concrete)" stroke="var(--dt-color-canvas-steel)" stroke-width="1.5" />
+            <rect x="470" y="130" width="450" height="270" rx="6"
+                  fill="var(--dt-color-canvas-asphalt)" stroke="var(--dt-color-canvas-steel)" stroke-width="1.2" />
+          </g>
+          <g id="L-ELEC-HAZ" class="dt-layer-elec-haz">
+            <rect id="HAZ-ZONE-PMP" class="dt-haz-envelope" data-zone-id="PMP" data-division="DIV_2"
+                  x="500" y="160" width="210" height="210" rx="12"
+                  fill="none" stroke="var(--dt-color-canvas-steel)" stroke-width="1.4" stroke-dasharray="10 5" />
+          </g>
+          <g id="L-FIRE-PROT" class="dt-layer-fire-prot">
+            <rect x="46" y="46" width="908" height="448" rx="4"
+                  fill="none" stroke="var(--dt-color-canvas-pipe-fire)" stroke-width="1" stroke-dasharray="6 4" />
+          </g>
+          <g id="L-MECH-EQPM" class="dt-layer-mech-eqpm">
+            <g id="tag-TK-0101" class="dt-interactive equipment-hotspot"
+               data-cmp-id="CMP-EQP-TANK" data-func-loc="TFA-TKF-SW-TK0101" data-equip-id="EQ-TK-0101" data-tag="TK-0101" data-status="NORMAL">
+              <circle cx="245" cy="260" r="110" fill="var(--dt-color-canvas-equip-shell)" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="2.2" />
+              <circle cx="245" cy="260" r="88" fill="none" stroke="var(--dt-color-canvas-steel)" stroke-width="1" />
+            </g>
+            <g id="tag-P-0101A" class="dt-interactive equipment-hotspot"
+               data-cmp-id="CMP-EQP-PUMP" data-func-loc="TFA-CSS-P-0101A" data-equip-id="EQ-P-0101A-A" data-tag="P-0101A" data-status="NORMAL">
+              <rect x="550" y="220" width="110" height="80" rx="6" fill="var(--dt-color-canvas-equip-shell)" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="2" />
+              <circle cx="605" cy="260" r="24" fill="none" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="1.8" />
+            </g>
+            <g id="tag-MNF-01" class="dt-interactive equipment-hotspot"
+               data-cmp-id="CMP-EQP-MANIFOLD" data-func-loc="TFA-MNF-01" data-equip-id="EQ-MNF-01" data-tag="MNF-01" data-status="NORMAL">
+              <rect x="760" y="190" width="120" height="140" rx="4" fill="var(--dt-color-canvas-equip-shell)" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="2" />
+            </g>
+          </g>
+          <g id="L-PIPE-PROC" class="dt-layer-pipe-proc">
+            <line x1="355" y1="260" x2="550" y2="260" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="3" />
+            <line x1="660" y1="260" x2="760" y2="260" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="3" />
+            <g id="cutoff-V-0101A-IN" class="dt-interactive dt-isolation-point"
+               data-cmp-id="CMP-ISO-VALVE" data-cutoff-id="V-0101A-IN" data-equip-id="EQ-P-0101A-A" data-func-loc="TFA-CSS-P-0101A" data-tag="V-0101A-IN" data-status="NORMAL"
+               transform="translate(460 260)">
+              <path d="M-14,-10 L14,10 L14,-10 L-14,10 Z" fill="var(--dt-color-canvas-equip-shell)" stroke="var(--dt-color-canvas-pipe-proc)" stroke-width="1.8" />
+            </g>
+          </g>
+          <g id="L-INSP-INST" class="dt-layer-insp-inst">
+            <g id="inst-PT-0101A" data-cmp-id="CMP-INST-NODE" data-func-loc="TFA-CSS-P-0101A">
+              <line x1="605" y1="220" x2="605" y2="184" stroke="var(--dt-color-canvas-pipe-sec)" stroke-width="1.2" />
+              <circle cx="605" cy="172" r="14" fill="var(--dt-color-marker-surface)" stroke="var(--dt-color-marker-border)" stroke-width="1.4" />
+              <text x="605" y="176" text-anchor="middle" fill="var(--dt-color-text-primary)" font-family="var(--dt-font-family-mono)" font-size="9">PT</text>
+            </g>
+          </g>
+          <g id="L-ANNO-TEXT" class="dt-layer-anno-text">
+            <line id="CALIBRATION-VECTOR" x1="0" y1="0" x2="1000" y2="0" data-real-meters="120.0" data-nominal-span="0.65" stroke="none" fill="none" style="display:none;" />
+            <text x="245" y="264" text-anchor="middle" fill="var(--dt-color-text-primary)" font-family="var(--dt-font-family-mono)" font-size="14" font-weight="600">TK-0101</text>
+            <text x="605" y="320" text-anchor="middle" fill="var(--dt-color-text-primary)" font-family="var(--dt-font-family-mono)" font-size="13" font-weight="600">P-0101A</text>
+            <text x="460" y="288" text-anchor="middle" fill="var(--dt-color-text-muted)" font-family="var(--dt-font-family-mono)" font-size="11">V-0101A-IN</text>
+            <text x="820" y="264" text-anchor="middle" fill="var(--dt-color-text-primary)" font-family="var(--dt-font-family-mono)" font-size="13" font-weight="600">MNF-01</text>
+          </g>
+        </svg>
+        """;
+
+    private CanvasViewport2D? _canvasRef;
+    private string? _selectedTag;
+    private bool _isDarkTheme;
+    private int _burstCycle;
+
+    private void HandleEquipmentSelected(string tag)
+    {
+        _selectedTag = tag;
+    }
+
+    private void HandleEmptyCanvasClicked()
+    {
+        _selectedTag = null;
+    }
+
+    private void ToggleTheme()
+    {
+        _isDarkTheme = !_isDarkTheme;
+    }
+
+    private async Task ResetCanvasAsync()
+    {
+        if (_canvasRef is not null)
+        {
+            await _canvasRef.ResetViewAsync();
+        }
+    }
+
+    private async Task SimulateTelemetryBurstAsync()
+    {
+        if (_canvasRef is null)
+        {
+            return;
+        }
+
+        _burstCycle = (_burstCycle + 1) % 3;
+        string[] statuses = ["NORMAL", "WARNING", "CRITICAL"];
+        string nextPump = statuses[_burstCycle];
+        string nextTank = statuses[(_burstCycle + 2) % 3];
+        string nextValve = statuses[(_burstCycle + 1) % 3];
+
+        await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["P-0101A"] = "NORMAL",
+            ["TK-0101"] = "NORMAL",
+        });
+
+        await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["P-0101A"] = nextPump,
+            ["TK-0101"] = nextTank,
+            ["V-0101A-IN"] = nextValve,
+        });
+    }
+}

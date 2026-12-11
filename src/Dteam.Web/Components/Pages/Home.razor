@@ -1,7 +1,13 @@
-﻿@page "/"
+@page "/"
+@inject IStringLocalizer<AppResources> Localizer
 
-<PageTitle>Home</PageTitle>
+<PageTitle>@Localizer["AppTitle"]</PageTitle>
 
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+<section class="dt-home-card">
+    <h1>@Localizer["HomeHeading"]</h1>
+    <p>@Localizer["HomeSubtitle"]</p>
+    <a class="dt-btn dt-btn-primary" href="canvas-demo">
+        <DteamIcon Name="layers" Size="18" />
+        <span>@Localizer["HomeOpenCanvasDemo"]</span>
+    </a>
+</section>
