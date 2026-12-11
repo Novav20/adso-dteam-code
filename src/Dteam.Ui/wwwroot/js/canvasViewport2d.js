@@ -32,13 +32,15 @@ export function attach(host, dotNetRef, opts = {}) {
     const sig = { signal: ac.signal };
     svg.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
-        svg.setPointerCapture(e.pointerId);
         ctx.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: ctx.vb.x, y: ctx.vb.y, moved: false };
     }, sig);
     svg.addEventListener("pointermove", (e) => {
         if (!ctx.drag || e.pointerId !== ctx.drag.id) return;
         const dx = e.clientX - ctx.drag.sx, dy = e.clientY - ctx.drag.sy, r = svg.getBoundingClientRect();
-        if (Math.hypot(dx, dy) > 4) ctx.drag.moved = true;
+        if (!ctx.drag.moved && Math.hypot(dx, dy) > 4) {
+            ctx.drag.moved = true;
+            svg.setPointerCapture(e.pointerId);
+        }
         if (!r.width || !r.height) return;
         ctx.vb.x = ctx.drag.x - (dx * ctx.vb.w) / r.width;
         ctx.vb.y = ctx.drag.y - (dy * ctx.vb.h) / r.height;
@@ -48,6 +50,7 @@ export function attach(host, dotNetRef, opts = {}) {
     const endDrag = (e) => {
         if (!ctx.drag || e.pointerId !== ctx.drag.id) return;
         const click = !ctx.drag.moved;
+        if (svg.hasPointerCapture?.(e.pointerId)) svg.releasePointerCapture(e.pointerId);
         ctx.drag = null;
         if (!click || !dotNetRef) return;
         const el = e.target?.closest?.(".dt-interactive[data-tag]");

@@ -31,17 +31,20 @@
     cursor: pointer;
 }
 
-.dt-canvas-stage ::deep [data-status="WARNING"] {
+.dt-canvas-stage ::deep [data-status="WARNING"],
+.dt-canvas-stage ::deep [data-status="WARNING"] :is(rect, circle, path, polygon, polyline, line) {
     stroke: var(--dt-color-alarm-warning);
     stroke-width: 2.5;
 }
 
-.dt-canvas-stage ::deep [data-status="CRITICAL"] {
+.dt-canvas-stage ::deep [data-status="CRITICAL"],
+.dt-canvas-stage ::deep [data-status="CRITICAL"] :is(rect, circle, path, polygon, polyline, line) {
     stroke: var(--dt-color-alarm-critical);
     stroke-width: 3;
 }
 
-.dt-canvas-stage ::deep [data-status="NORMAL"] {
+.dt-canvas-stage ::deep [data-status="NORMAL"],
+.dt-canvas-stage ::deep [data-status="NORMAL"] :is(rect, circle, path, polygon, polyline, line) {
     stroke: var(--dt-color-canvas-pipe-proc);
 }
 
