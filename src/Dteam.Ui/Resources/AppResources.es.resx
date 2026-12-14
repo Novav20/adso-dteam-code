@@ -199,4 +199,31 @@
   <data name="ReconnectResume" xml:space="preserve">
     <value>Reanudar</value>
   </data>
+  <data name="CanvasDemoStreamStatus" xml:space="preserve">
+    <value>Flujo de telemetría</value>
+  </data>
+  <data name="CanvasDemoStreamConnected" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="CanvasDemoStreamConnecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="CanvasDemoStreamReconnecting" xml:space="preserve">
+    <value>Reconectando</value>
+  </data>
+  <data name="CanvasDemoStreamDisconnected" xml:space="preserve">
+    <value>Desconectado</value>
+  </data>
+  <data name="CanvasDemoStreamOfflineFallback" xml:space="preserve">
+    <value>Simulación local</value>
+  </data>
+  <data name="CanvasDemoLastReading" xml:space="preserve">
+    <value>Última lectura</value>
+  </data>
+  <data name="CanvasDemoSafetyAlertBanner" xml:space="preserve">
+    <value>Alerta de seguridad</value>
+  </data>
+  <data name="CanvasDemoClearAlert" xml:space="preserve">
+    <value>Reconocer</value>
+  </data>
 </root>

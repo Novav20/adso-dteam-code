@@ -1,13 +1,18 @@
 using Dteam.Web.Components;
+using Dteam.Web.Services;
 using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-
 builder.Services.AddLocalization();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddHttpClient("DteamApi", client =>
+{
+    client.BaseAddress = new Uri("https+http://api");
+});
+builder.Services.AddScoped<TelemetryStreamClient>();
 
 var app = builder.Build();
 
@@ -30,6 +35,7 @@ app.UseRequestLocalization(localizationOptions);
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+
 app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redirectUri) =>
 {
     if (!string.IsNullOrWhiteSpace(culture) && supportedCultures.Contains(culture, StringComparer.OrdinalIgnoreCase))
@@ -56,6 +62,7 @@ app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redire
 
     return Results.LocalRedirect(target);
 });
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

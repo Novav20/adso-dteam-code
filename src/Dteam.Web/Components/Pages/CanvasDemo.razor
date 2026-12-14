@@ -1,6 +1,11 @@
 @page "/canvas-demo"
 @rendermode InteractiveServer
+@using Dteam.Contracts.Enums
+@using Dteam.Contracts.Visualization
+@using Dteam.Web.Services
+@implements IAsyncDisposable
 @inject IStringLocalizer<AppResources> Localizer
+@inject TelemetryStreamClient TelemetryClient
 
 <PageTitle>@Localizer["CanvasDemoPageTitle"]</PageTitle>
 
@@ -11,8 +16,18 @@
             <p class="dt-demo-meta">
                 @Localizer["CanvasDemoSelectedAsset"]:
                 <strong>@(_selectedTag ?? Localizer["CanvasDemoNoneSelected"].Value)</strong>
+                <span class="dt-demo-sep">|</span>
+                @Localizer["CanvasDemoStreamStatus"]:
+                <strong class="dt-demo-status" data-status="@GetStreamCssState()">@GetStreamStatusText()</strong>
+                @if (_latestReadingSummary is not null)
+                {
+                    <span class="dt-demo-sep">|</span>
+                    <span>@Localizer["CanvasDemoLastReading"]:</span>
+                    <code>@_latestReadingSummary</code>
+                }
             </p>
         </div>
+
         <div class="dt-demo-actions">
             <button type="button" class="dt-btn dt-btn-primary" @onclick="SimulateTelemetryBurstAsync">
                 <DteamIcon Name="sync-pending" Size="16" />
@@ -32,6 +47,18 @@
             </span>
         </div>
     </header>
+
+    @if (_activeAlert is not null)
+    {
+        <div class="dt-demo-alert" role="alert">
+            <span>
+                <strong>@Localizer["CanvasDemoSafetyAlertBanner"]:</strong>
+                <code>@_activeAlert.FunctionalLocationTag</code>
+                (@_activeAlert.SignalType: @_activeAlert.MeasuredValue @_activeAlert.EngineeringUnit)
+            </span>
+            <button type="button" class="dt-btn" @onclick="AcknowledgeAlert">@Localizer["CanvasDemoClearAlert"]</button>
+        </div>
+    }
 
     <div class="dt-demo-canvas-frame">
         <CanvasViewport2D @ref="_canvasRef"
@@ -153,6 +180,26 @@
     private string? _selectedTag;
     private bool _isDarkTheme;
     private int _burstCycle;
+    private bool _usingLocalFallback;
+    private string? _latestReadingSummary;
+    private EvacuationAlertDto? _activeAlert;
+    private TelemetryConnectionStatus _streamStatus = TelemetryConnectionStatus.Disconnected;
+
+    protected override void OnInitialized()
+    {
+        _streamStatus = TelemetryClient.ConnectionStatus;
+        TelemetryClient.ReadingReceived += HandleReadingReceivedAsync;
+        TelemetryClient.EvacuationAlertReceived += HandleEvacuationAlertAsync;
+        TelemetryClient.ConnectionStatusChanged += HandleConnectionStatusChangedAsync;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await TelemetryClient.ConnectAsync();
+        }
+    }
 
     private void HandleEquipmentSelected(string tag)
     {
@@ -167,6 +214,11 @@
     private void ToggleTheme()
     {
         _isDarkTheme = !_isDarkTheme;
+    }
+
+    private void AcknowledgeAlert()
+    {
+        _activeAlert = null;
     }
 
     private async Task ResetCanvasAsync()
@@ -185,22 +237,107 @@
         }
 
         _burstCycle = (_burstCycle + 1) % 3;
-        string[] statuses = ["NORMAL", "WARNING", "CRITICAL"];
-        string nextPump = statuses[_burstCycle];
-        string nextTank = statuses[(_burstCycle + 2) % 3];
-        string nextValve = statuses[(_burstCycle + 1) % 3];
+        bool includeCriticalSpike = _burstCycle != 0;
 
+        bool sentToServer = await TelemetryClient.TriggerDemoBurstAsync(includeCriticalSpike);
+        if (sentToServer)
+        {
+            _usingLocalFallback = false;
+            return;
+        }
+
+        _usingLocalFallback = true;
+        string[] statuses = [TelemetryVisualStatuses.Normal, TelemetryVisualStatuses.Warning, TelemetryVisualStatuses.Critical];
         await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["P-0101A"] = "NORMAL",
-            ["TK-0101"] = "NORMAL",
+            ["P-0101A"] = statuses[_burstCycle],
+            ["TK-0101"] = statuses[(_burstCycle + 2) % 3],
+            ["V-0101A-IN"] = statuses[(_burstCycle + 1) % 3],
         });
+    }
 
-        await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
+    private async Task HandleReadingReceivedAsync(TelemetryReadingDto reading)
+    {
+        await InvokeAsync(async () =>
         {
-            ["P-0101A"] = nextPump,
-            ["TK-0101"] = nextTank,
-            ["V-0101A-IN"] = nextValve,
+            if (TelemetryDemoAssets.TagByEquipmentUnitId.TryGetValue(reading.EquipmentUnitId, out string? tag))
+            {
+                string visualStatus = TelemetryDemoAssets.ResolveVisualStatus(reading);
+                _latestReadingSummary = $"{tag} {reading.Value:F2} {reading.Unit}";
+
+                if (_canvasRef is not null)
+                {
+                    await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        [tag] = visualStatus,
+                    });
+                }
+            }
+
+            StateHasChanged();
         });
+    }
+
+    private async Task HandleEvacuationAlertAsync(EvacuationAlertDto alert)
+    {
+        await InvokeAsync(async () =>
+        {
+            _activeAlert = alert;
+
+            if (_canvasRef is not null && !string.IsNullOrWhiteSpace(alert.FunctionalLocationTag))
+            {
+                await _canvasRef.BatchUpdateAssetStatesAsync(new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    [alert.FunctionalLocationTag] = TelemetryVisualStatuses.Critical,
+                });
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private Task HandleConnectionStatusChangedAsync(TelemetryConnectionStatus status)
+    {
+        return InvokeAsync(() =>
+        {
+            _streamStatus = status;
+            if (status == TelemetryConnectionStatus.Connected)
+            {
+                _usingLocalFallback = false;
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private string GetStreamStatusText()
+    {
+        if (_usingLocalFallback && _streamStatus == TelemetryConnectionStatus.Disconnected)
+        {
+            return Localizer["CanvasDemoStreamOfflineFallback"].Value;
+        }
+
+        return _streamStatus switch
+        {
+            TelemetryConnectionStatus.Connected => Localizer["CanvasDemoStreamConnected"].Value,
+            TelemetryConnectionStatus.Connecting => Localizer["CanvasDemoStreamConnecting"].Value,
+            TelemetryConnectionStatus.Reconnecting => Localizer["CanvasDemoStreamReconnecting"].Value,
+            _ => Localizer["CanvasDemoStreamDisconnected"].Value,
+        };
+    }
+
+    private string GetStreamCssState() => _streamStatus switch
+    {
+        TelemetryConnectionStatus.Connected => "CONNECTED",
+        TelemetryConnectionStatus.Connecting or TelemetryConnectionStatus.Reconnecting => "WARNING",
+        _ => "DISCONNECTED",
+    };
+
+    public ValueTask DisposeAsync()
+    {
+        TelemetryClient.ReadingReceived -= HandleReadingReceivedAsync;
+        TelemetryClient.EvacuationAlertReceived -= HandleEvacuationAlertAsync;
+        TelemetryClient.ConnectionStatusChanged -= HandleConnectionStatusChangedAsync;
+        return ValueTask.CompletedTask;
     }
 }

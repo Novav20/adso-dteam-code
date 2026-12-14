@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -6,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.Testing" />
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Shouldly" />
@@ -23,4 +25,5 @@
     <ProjectReference Include="..\..\src\Dteam.Shared\Dteam.Shared.csproj" />
     <ProjectReference Include="..\..\src\Dteam.Contracts\Dteam.Contracts.csproj" />
   </ItemGroup>
+
 </Project>
