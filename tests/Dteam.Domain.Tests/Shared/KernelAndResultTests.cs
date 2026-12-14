@@ -84,7 +84,7 @@ public sealed class KernelAndResultTests
     [Fact]
     public void Result_ShouldEnforceInvariantsAndSupportMatch()
     {
-        Result ok = Result.Success();
+        var ok = Result.Success();
         ok.IsSuccess.ShouldBeTrue();
         ok.Error.ShouldBe(Error.None);
 

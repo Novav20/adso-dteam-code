@@ -7,6 +7,7 @@ var postgres = builder.AddPostgres("postgres")
 var redis = builder.AddRedis("redis");
 
 var api = builder.AddProject<Projects.Dteam_Api>("api")
+    .WithHttpHealthCheck("/health")
     .WithReference(postgres)
     .WithReference(redis)
     .WaitFor(postgres)

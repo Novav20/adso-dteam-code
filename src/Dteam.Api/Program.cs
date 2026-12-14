@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Dteam.Taxonomy;
 using Dteam.Taxonomy.Endpoints;
+using Dteam.Visualization;
+using Dteam.Visualization.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,18 +12,23 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 builder.Services.AddOpenApi();
+
 builder.AddTaxonomyModule();
+builder.AddVisualizationModule();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+bool isDevOrTesting = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing");
+if (isDevOrTesting)
 {
     await app.Services.MigrateTaxonomyAsync();
+    await app.Services.MigrateVisualizationAsync();
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 app.MapDefaultEndpoints();
 app.MapTaxonomyEndpoints();
+app.MapVisualizationEndpoints(includeDevelopmentEndpoints: isDevOrTesting);
 
 app.Run();
