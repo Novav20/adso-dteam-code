@@ -18,8 +18,8 @@ internal sealed class DualLaneTelemetryDispatcher(
     {
         DualLaneSubscriberChannel channel = new(options.MaiLaneCapacity);
         CancellationTokenSource cts = new();
-        Task safetyTask = Task.Run(() => PumpSafetyLaneAsync(connectionId, channel, cts.Token));
-        Task maiTask = Task.Run(() => PumpMaiLaneAsync(connectionId, channel, cts.Token));
+        var safetyTask = Task.Run(() => PumpSafetyLaneAsync(connectionId, channel, cts.Token));
+        var maiTask = Task.Run(() => PumpMaiLaneAsync(connectionId, channel, cts.Token));
 
         ConnectionPump pump = new(channel, cts, Task.WhenAll(safetyTask, maiTask));
         if (!_connections.TryAdd(connectionId, pump))

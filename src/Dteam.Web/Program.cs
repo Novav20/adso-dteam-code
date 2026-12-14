@@ -53,7 +53,7 @@ app.MapGet("/Culture/Set", (HttpContext context, string? culture, string? redire
             });
     }
 
-    var target = !string.IsNullOrWhiteSpace(redirectUri)
+    string target = !string.IsNullOrWhiteSpace(redirectUri)
         && redirectUri.StartsWith('/')
         && !redirectUri.StartsWith("//", StringComparison.Ordinal)
         && !redirectUri.StartsWith("/\\", StringComparison.Ordinal)

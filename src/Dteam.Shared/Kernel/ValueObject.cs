@@ -19,7 +19,7 @@ public abstract class ValueObject : IEquatable<ValueObject>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        foreach (var component in GetEqualityComponents())
+        foreach (object? component in GetEqualityComponents())
         {
             hash.Add(component);
         }

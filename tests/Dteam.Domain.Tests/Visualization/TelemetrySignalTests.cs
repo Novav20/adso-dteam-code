@@ -11,7 +11,7 @@ public sealed class TelemetrySignalTests
     [Fact]
     public void Create_WithValidData_ShouldSucceed_NormalizeUtcAndDecimalScale()
     {
-        Guid unitId = Guid.CreateVersion7();
+        var unitId = Guid.CreateVersion7();
         DateTimeOffset localTimestamp = new(2026, 12, 14, 6, 30, 0, TimeSpan.FromHours(-5));
 
         Result<TelemetrySignal> result = TelemetrySignal.Create(

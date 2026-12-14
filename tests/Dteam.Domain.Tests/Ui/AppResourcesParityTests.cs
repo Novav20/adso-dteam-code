@@ -12,10 +12,10 @@ public sealed partial class AppResourcesParityTests
     [Fact]
     public void AppResources_En_And_Es_Should_Have_Exact_Key_Parity_And_PascalCase_Keys()
     {
-        var repoRoot = FindRepoRoot();
-        var resourcesDir = Path.Combine(repoRoot, "src", "Dteam.Ui", "Resources");
-        var enPath = Path.Combine(resourcesDir, "AppResources.resx");
-        var esPath = Path.Combine(resourcesDir, "AppResources.es.resx");
+        string repoRoot = FindRepoRoot();
+        string resourcesDir = Path.Combine(repoRoot, "src", "Dteam.Ui", "Resources");
+        string enPath = Path.Combine(resourcesDir, "AppResources.resx");
+        string esPath = Path.Combine(resourcesDir, "AppResources.es.resx");
 
         File.Exists(enPath).ShouldBeTrue($"Missing {enPath}");
         File.Exists(esPath).ShouldBeTrue($"Missing {esPath}");
