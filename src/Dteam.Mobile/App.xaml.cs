@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Dteam.Mobile.Lifecycle;
 
 namespace Dteam.Mobile;
@@ -20,13 +21,28 @@ public partial class App : Application
     protected override void OnSleep()
     {
         base.OnSleep();
-        _ = _lifecycle.OnSleepAsync();
+        _ = RunLifecycleAsync(() => _lifecycle.OnSleepAsync());
     }
 
     protected override void OnResume()
     {
         base.OnResume();
-        bool isOnline = Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
-        _ = _lifecycle.OnResumeAsync(isOnline);
+        NetworkAccess access = Connectivity.Current.NetworkAccess;
+        bool isOnline = access is NetworkAccess.Internet
+            or NetworkAccess.Local
+            or NetworkAccess.ConstrainedInternet;
+        _ = RunLifecycleAsync(() => _lifecycle.OnResumeAsync(isOnline));
+    }
+
+    private static async Task RunLifecycleAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[MobileLifecycle] Unhandled lifecycle error: {ex}");
+        }
     }
 }

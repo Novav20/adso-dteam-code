@@ -253,6 +253,29 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
         coordinator.LastDrainedCount.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task MobileLifecycleCoordinator_FreshDb_ShouldAutoInitializeSchema_OnSleepAndResume()
+    {
+        string freshDb = Path.Combine(_tempDir, "fresh_lifecycle.db");
+        await using SqlCipherConnectionFactory factory = new(new SqlCipherOptions(freshDb, "fresh-key"));
+        SyncOutboxStore store = new(factory);
+        FakeTimeProvider time = new();
+        LotoWatchdog watchdog = new(factory, new LotoWatchdogOptions(), time);
+        FakeDispatcher dispatcher = new(failOnCommand: null);
+        SyncOutboxDrainService drain = new(store, dispatcher);
+
+        // Intentionally do NOT call EnsureSchemaAsync() externally
+        MobileLifecycleCoordinator coordinator = new(watchdog, drain, store);
+
+        LotoWatchdogState sleepState = await coordinator.OnSleepAsync();
+        sleepState.ShouldBe(LotoWatchdogState.Connected);
+        coordinator.LastWatchdogState.ShouldBe(LotoWatchdogState.Connected);
+
+        LotoWatchdogState resumeState = await coordinator.OnResumeAsync(isOnline: true);
+        resumeState.ShouldBe(LotoWatchdogState.Connected);
+        coordinator.LastDrainedCount.ShouldBe(0);
+    }
+
     private sealed class FakeDispatcher(string? failOnCommand) : ISyncCommandDispatcher
     {
         public string? FailOnCommand { get; set; } = failOnCommand;

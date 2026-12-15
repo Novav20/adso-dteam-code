@@ -226,4 +226,19 @@
   <data name="CanvasDemoClearAlert" xml:space="preserve">
     <value>Reconocer</value>
   </data>
+  <data name="MobileBenchmarkTitle" xml:space="preserve">
+    <value>Benchmark de Lienzo Espacial</value>
+  </data>
+  <data name="MobileBenchmarkRunButton" xml:space="preserve">
+    <value>Ejecutar Benchmark (60 Cuadros)</value>
+  </data>
+  <data name="MobileBenchmarkNodesLabel" xml:space="preserve">
+    <value>Nodos SVG</value>
+  </data>
+  <data name="MobileBenchmarkFpsLabel" xml:space="preserve">
+    <value>FPS Medidos</value>
+  </data>
+  <data name="MobileBenchmarkWatchdogLabel" xml:space="preserve">
+    <value>Watchdog / Drenados</value>
+  </data>
 </root>

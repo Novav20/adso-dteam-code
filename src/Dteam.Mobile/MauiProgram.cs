@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Security.Cryptography;
 using Dteam.Mobile.Lifecycle;
 using Dteam.Mobile.Outbox;
 using Dteam.Mobile.Persistence;
@@ -7,8 +9,12 @@ namespace Dteam.Mobile;
 
 public static class MauiProgram
 {
+    private const string SqlCipherDekKey = "dteam_sqlcipher_dek";
+
     public static MauiApp CreateMauiApp()
     {
+        ConfigureDefaultCulture();
+
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
@@ -16,7 +22,8 @@ public static class MauiProgram
         builder.Services.AddLocalization();
 
         string dbPath = Path.Combine(FileSystem.AppDataDirectory, "dteam_local.db");
-        builder.Services.AddSingleton(new SqlCipherOptions(dbPath, "dteam-device-key"));
+        string dek = ResolveOrCreateDeviceKey();
+        builder.Services.AddSingleton(new SqlCipherOptions(dbPath, dek));
         builder.Services.AddSingleton<ISqlCipherConnectionFactory, SqlCipherConnectionFactory>();
         builder.Services.AddSingleton<SyncOutboxStore>();
         builder.Services.AddSingleton<ISyncCommandDispatcher, NoOpSyncCommandDispatcher>();
@@ -26,6 +33,36 @@ public static class MauiProgram
         builder.Services.AddSingleton<MobileLifecycleCoordinator>();
 
         return builder.Build();
+    }
+
+    public static void ClearDeviceKey()
+    {
+        SecureStorage.Default.Remove(SqlCipherDekKey);
+    }
+
+    private static string ResolveOrCreateDeviceKey()
+    {
+        string? existing = SecureStorage.Default.GetAsync(SqlCipherDekKey).GetAwaiter().GetResult();
+        if (!string.IsNullOrWhiteSpace(existing))
+        {
+            return existing;
+        }
+
+        string generated = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        SecureStorage.Default.SetAsync(SqlCipherDekKey, generated).GetAwaiter().GetResult();
+        return generated;
+    }
+
+    private static void ConfigureDefaultCulture()
+    {
+        CultureInfo current = CultureInfo.CurrentUICulture;
+        if (!current.TwoLetterISOLanguageName.Equals("es", StringComparison.OrdinalIgnoreCase)
+            && !current.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))
+        {
+            CultureInfo fallback = new("es-CO");
+            CultureInfo.DefaultThreadCurrentCulture = fallback;
+            CultureInfo.DefaultThreadCurrentUICulture = fallback;
+        }
     }
 
     private sealed class NoOpSyncCommandDispatcher : ISyncCommandDispatcher

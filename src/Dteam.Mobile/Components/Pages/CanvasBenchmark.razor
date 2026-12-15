@@ -6,23 +6,23 @@
 @inject IJSRuntime JS
 @inject MobileLifecycleCoordinator Lifecycle
 
-<section style="padding: var(--dt-space-4); display: flex; flex-direction: column; gap: var(--dt-space-3);">
-    <header style="display: flex; align-items: center; justify-content: space-between; gap: var(--dt-space-3);">
-        <h1 style="margin: 0; font-size: var(--dt-font-size-lg);">@L["Canvas_Title"]</h1>
+<section class="dt-benchmark-page">
+    <header class="dt-benchmark-header">
+        <h1 class="dt-benchmark-title">@L["MobileBenchmarkTitle"]</h1>
         <button type="button"
-                @onclick="RunBenchmarkAsync"
-                style="padding: var(--dt-space-2) var(--dt-space-4); background: var(--dt-color-accent-primary); color: var(--dt-color-text-inverse); border: none; border-radius: var(--dt-radius-md);">
-            @L["Canvas_ZoomReset"]
+                class="dt-benchmark-btn"
+                @onclick="RunBenchmarkAsync">
+            @L["MobileBenchmarkRunButton"]
         </button>
     </header>
 
-    <div style="display: flex; gap: var(--dt-space-4); font-size: var(--dt-font-size-sm); color: var(--dt-color-text-secondary);">
-        <span>5000 SVG</span>
-        <span>@($"FPS: {_measuredFps}")</span>
-        <span>@($"{Lifecycle.LastWatchdogState} / {Lifecycle.LastDrainedCount}")</span>
+    <div class="dt-benchmark-metrics">
+        <span>@L["MobileBenchmarkNodesLabel"]: 5000</span>
+        <span>@L["MobileBenchmarkFpsLabel"]: @_measuredFps</span>
+        <span>@L["MobileBenchmarkWatchdogLabel"]: @($"{Lifecycle.LastWatchdogState} ({Lifecycle.LastDrainedCount})")</span>
     </div>
 
-    <div style="height: 70vh; border: 1px solid var(--dt-color-border-panel); border-radius: var(--dt-radius-md); overflow: hidden;">
+    <div class="dt-benchmark-viewport">
         <CanvasViewport2D SvgContent="@_svgMarkup" />
     </div>
 </section>
@@ -38,19 +38,19 @@
 
     private static string Build5000NodeSvg()
     {
-        StringBuilder sb = new(5000 * 96);
+        StringBuilder sb = new(5000 * 112);
         sb.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2000 1500\">");
         for (int i = 0; i < 5000; i++)
         {
             int x = (i % 100) * 20;
             int y = (i / 100) * 30;
-            sb.Append("<g data-equipment-tag=\"EQ-");
+            sb.Append("<g class=\"dt-interactive\" data-tag=\"EQ-");
             sb.Append(i);
             sb.Append("\"><rect x=\"");
             sb.Append(x);
             sb.Append("\" y=\"");
             sb.Append(y);
-            sb.Append("\" width=\"14\" height=\"14\" fill=\"#64748b\" /></g>");
+            sb.Append("\" width=\"14\" height=\"14\" fill=\"var(--dt-color-text-muted)\" /></g>");
         }
 
         sb.Append("</svg>");
