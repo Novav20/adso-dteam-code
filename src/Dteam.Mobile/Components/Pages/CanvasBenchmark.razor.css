@@ -1,0 +1,40 @@
+.dt-benchmark-page {
+    padding: var(--dt-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--dt-space-3);
+}
+
+.dt-benchmark-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dt-space-3);
+}
+
+.dt-benchmark-title {
+    margin: 0;
+    font-size: var(--dt-font-h2);
+}
+
+.dt-benchmark-btn {
+    padding: var(--dt-space-2) var(--dt-space-4);
+    background: var(--dt-color-state-info);
+    color: var(--dt-color-text-primary);
+    border: 1px solid var(--dt-color-border-panel);
+    border-radius: var(--dt-radius-md);
+}
+
+.dt-benchmark-metrics {
+    display: flex;
+    gap: var(--dt-space-4);
+    font-size: var(--dt-font-caption);
+    color: var(--dt-color-text-muted);
+}
+
+.dt-benchmark-viewport {
+    height: 70vh;
+    border: 1px solid var(--dt-color-border-panel);
+    border-radius: var(--dt-radius-md);
+    overflow: hidden;
+}

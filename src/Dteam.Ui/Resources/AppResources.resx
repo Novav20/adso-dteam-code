@@ -226,4 +226,19 @@
   <data name="CanvasDemoClearAlert" xml:space="preserve">
     <value>Acknowledge</value>
   </data>
+  <data name="MobileBenchmarkTitle" xml:space="preserve">
+    <value>Spatial Canvas Benchmark</value>
+  </data>
+  <data name="MobileBenchmarkRunButton" xml:space="preserve">
+    <value>Run 60-Frame Benchmark</value>
+  </data>
+  <data name="MobileBenchmarkNodesLabel" xml:space="preserve">
+    <value>SVG Nodes</value>
+  </data>
+  <data name="MobileBenchmarkFpsLabel" xml:space="preserve">
+    <value>Measured FPS</value>
+  </data>
+  <data name="MobileBenchmarkWatchdogLabel" xml:space="preserve">
+    <value>Watchdog / Drained</value>
+  </data>
 </root>

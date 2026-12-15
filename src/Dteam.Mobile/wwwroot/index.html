@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>DTEAM Mobile</title>
+    <base href="/" />
+    <link rel="stylesheet" href="_content/Dteam.Ui/css/tokens.css" />
+    <link rel="stylesheet" href="Dteam.Mobile.styles.css" />
+</head>
+<body>
+    <div id="app">Loading...</div>
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+    <script>
+        window.dteamBenchmark = {
+            runFpsProbe: function (framesTarget) {
+                return new Promise((resolve) => {
+                    const svg = document.querySelector(".dt-canvas-viewport svg");
+                    let count = 0;
+                    const start = performance.now();
+                    function step() {
+                        if (svg) {
+                            const dx = (count % 30) * 4;
+                            const dy = (count % 20) * 3;
+                            const scale = 1 - ((count % 10) * 0.02);
+                            svg.setAttribute("viewBox", `${dx} ${dy} ${2000 * scale} ${1500 * scale}`);
+                        }
+                        count++;
+                        if (count >= framesTarget) {
+                            if (svg) {
+                                svg.setAttribute("viewBox", "0 0 2000 1500");
+                            }
+                            const elapsedSec = (performance.now() - start) / 1000;
+                            resolve(elapsedSec > 0 ? Math.round(count / elapsedSec) : 0);
+                            return;
+                        }
+                        requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                });
+            }
+        };
+    </script>
+</body>
+</html>

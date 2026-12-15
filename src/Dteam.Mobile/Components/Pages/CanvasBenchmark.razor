@@ -1,0 +1,59 @@
+@page "/"
+@page "/benchmark"
+@using System.Text
+@using Dteam.Mobile.Lifecycle
+@inject IStringLocalizer<AppResources> L
+@inject IJSRuntime JS
+@inject MobileLifecycleCoordinator Lifecycle
+
+<section class="dt-benchmark-page">
+    <header class="dt-benchmark-header">
+        <h1 class="dt-benchmark-title">@L["MobileBenchmarkTitle"]</h1>
+        <button type="button"
+                class="dt-benchmark-btn"
+                @onclick="RunBenchmarkAsync">
+            @L["MobileBenchmarkRunButton"]
+        </button>
+    </header>
+
+    <div class="dt-benchmark-metrics">
+        <span>@L["MobileBenchmarkNodesLabel"]: 5000</span>
+        <span>@L["MobileBenchmarkFpsLabel"]: @_measuredFps</span>
+        <span>@L["MobileBenchmarkWatchdogLabel"]: @($"{Lifecycle.LastWatchdogState} ({Lifecycle.LastDrainedCount})")</span>
+    </div>
+
+    <div class="dt-benchmark-viewport">
+        <CanvasViewport2D SvgContent="@_svgMarkup" />
+    </div>
+</section>
+
+@code {
+    private readonly string _svgMarkup = Build5000NodeSvg();
+    private int _measuredFps;
+
+    private async Task RunBenchmarkAsync()
+    {
+        _measuredFps = await JS.InvokeAsync<int>("dteamBenchmark.runFpsProbe", 60);
+    }
+
+    private static string Build5000NodeSvg()
+    {
+        StringBuilder sb = new(5000 * 112);
+        sb.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2000 1500\">");
+        for (int i = 0; i < 5000; i++)
+        {
+            int x = (i % 100) * 20;
+            int y = (i / 100) * 30;
+            sb.Append("<g class=\"dt-interactive\" data-tag=\"EQ-");
+            sb.Append(i);
+            sb.Append("\"><rect x=\"");
+            sb.Append(x);
+            sb.Append("\" y=\"");
+            sb.Append(y);
+            sb.Append("\" width=\"14\" height=\"14\" fill=\"var(--dt-color-text-muted)\" /></g>");
+        }
+
+        sb.Append("</svg>");
+        return sb.ToString();
+    }
+}

@@ -1,0 +1,5 @@
+.dt-mobile-shell {
+    background: var(--dt-color-bg-canvas);
+    color: var(--dt-color-text-primary);
+    min-height: 100vh;
+}
