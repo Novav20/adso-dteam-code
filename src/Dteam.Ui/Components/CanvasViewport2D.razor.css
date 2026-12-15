@@ -78,3 +78,7 @@
     background: var(--dt-color-float-hover);
     border-color: var(--dt-color-float-border-strong);
 }
+
+.dt-canvas-stage ::deep .dt-layer-anno-text {
+    pointer-events: none;
+}

@@ -40,7 +40,11 @@ jobs:
         run: dotnet build Dteam.slnx --configuration Release
       - name: Enforce .editorconfig formatting
         run: dotnet format Dteam.slnx --verify-no-changes --no-restore
+      - name: Install Playwright Chromium for E2E
+        run: pwsh tests/Dteam.E2E.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
       - name: Test (All Suites + Coverlet Coverage)
+        env:
+          DTEAM_REQUIRE_PLAYWRIGHT: "true"
         run: dotnet test Dteam.slnx --configuration Release --no-build --collect:"XPlat Code Coverage"
       - name: Audit Vulnerable Packages (Transitive)
         run: dotnet list Dteam.slnx package --vulnerable --include-transitive
