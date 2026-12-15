@@ -3,6 +3,11 @@
        When `dotnet workload install maui` is available, switch to Microsoft.NET.Sdk.Razor + UseMaui=true
        and <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-windows10.0.19041.0</TargetFrameworks>. -->
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Dteam.Ui\Dteam.Ui.csproj" />
     <ProjectReference Include="..\Dteam.Contracts\Dteam.Contracts.csproj" />
   </ItemGroup>

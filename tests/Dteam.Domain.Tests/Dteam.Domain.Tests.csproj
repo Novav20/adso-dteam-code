@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\Modules\Dteam.Inventory\Dteam.Inventory.csproj" />
     <ProjectReference Include="..\..\src\Modules\Dteam.Visualization\Dteam.Visualization.csproj" />
     <ProjectReference Include="..\..\src\Modules\Dteam.Administration\Dteam.Administration.csproj" />
+    <ProjectReference Include="..\..\src\Dteam.Mobile\Dteam.Mobile.csproj" />
   </ItemGroup>
 
 </Project>
