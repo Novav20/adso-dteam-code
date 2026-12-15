@@ -1,3 +1,4 @@
+using Dteam.Mobile.Lifecycle;
 using Dteam.Mobile.Outbox;
 using Dteam.Mobile.Persistence;
 using Dteam.Mobile.Safety;
@@ -224,6 +225,32 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
 
         time.Advance(TimeSpan.FromMinutes(2));
         (await watchdog.EvaluateAsync()).ShouldBe(LotoWatchdogState.EmergencyLockout);
+    }
+
+    [Fact]
+    public async Task MobileLifecycleCoordinator_OnResume_ShouldEvaluateWatchdog_AndDrainOutboxWhenOnline()
+    {
+        await using SqlCipherConnectionFactory factory = new(new SqlCipherOptions(DbPath, "lifecycle-key"));
+        SyncOutboxStore store = new(factory);
+        await store.EnsureSchemaAsync();
+        await store.EnqueueAsync(SyncOutboxItem.Create("SyncCmd", "{}"));
+
+        FakeTimeProvider time = new();
+        LotoWatchdog watchdog = new(factory, new LotoWatchdogOptions(), time);
+        await watchdog.EnsureSchemaAsync();
+
+        FakeDispatcher dispatcher = new(failOnCommand: null);
+        SyncOutboxDrainService drain = new(store, dispatcher);
+        MobileLifecycleCoordinator coordinator = new(watchdog, drain);
+
+        LotoWatchdogState offlineState = await coordinator.OnResumeAsync(isOnline: false);
+        offlineState.ShouldBe(LotoWatchdogState.Connected);
+        coordinator.LastDrainedCount.ShouldBe(0);
+
+        time.Advance(TimeSpan.FromSeconds(10));
+        LotoWatchdogState onlineState = await coordinator.OnResumeAsync(isOnline: true);
+        onlineState.ShouldBe(LotoWatchdogState.GracePeriod);
+        coordinator.LastDrainedCount.ShouldBe(1);
     }
 
     private sealed class FakeDispatcher(string? failOnCommand) : ISyncCommandDispatcher

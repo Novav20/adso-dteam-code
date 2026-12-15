@@ -1,9 +1,32 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Pre-Section 4.2 Gate: `maui` workload is not installed in this environment.
-       When `dotnet workload install maui` is available, switch to Microsoft.NET.Sdk.Razor + UseMaui=true
-       and <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-windows10.0.19041.0</TargetFrameworks>. -->
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+    <UseMaui>true</UseMaui>
+    <SingleProject Condition="'$(TargetFramework)' == 'net10.0-android'">true</SingleProject>
+    <OutputType Condition="'$(TargetFramework)' == 'net10.0-android'">Exe</OutputType>
+    <RootNamespace>Dteam.Mobile</RootNamespace>
+    <ApplicationTitle>DTEAM</ApplicationTitle>
+    <ApplicationId>com.dteam.mobile</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net10.0-android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <EnableDefaultMauiItems>false</EnableDefaultMauiItems>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Compile Remove="Platforms\**\*.cs" />
+    <Compile Remove="App.xaml.cs" />
+    <Compile Remove="MainPage.xaml.cs" />
+    <Compile Remove="MauiProgram.cs" />
+  </ItemGroup>
+
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
     <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" />
   </ItemGroup>
 
