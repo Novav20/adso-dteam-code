@@ -60,3 +60,22 @@ schema integrity and `Dteam.Contracts` parity, and enforces traceability tags on
 ```bash
 dotnet test tests/Dteam.Architecture.Tests --configuration Release
 ```
+
+## Blazor Component (`bUnit`) & Browser E2E (`Playwright`) Tests
+
+Fast in-memory component tests (`tests/Dteam.Ui.Tests`) verify `DteamIcon`,
+`CanvasViewport2D` (`ShouldRender` isolation + JS interop module), `Error`, and
+`ReconnectModal` (`en-US` and `es-CO`):
+
+```bash
+dotnet test tests/Dteam.Ui.Tests --configuration Release
+```
+
+Headless Chromium E2E tests (`tests/Dteam.E2E.Tests`) host `Dteam.Web` via Kestrel
+without requiring Docker or PostgreSQL. Install Chromium once locally before running:
+
+```powershell
+dotnet build tests/Dteam.E2E.Tests
+pwsh tests/Dteam.E2E.Tests/bin/Debug/net10.0/playwright.ps1 install chromium
+dotnet test tests/Dteam.E2E.Tests --no-build
+```

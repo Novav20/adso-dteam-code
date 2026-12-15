@@ -20,6 +20,8 @@
     <Project Path="tests/Dteam.Acceptance.Tests/Dteam.Acceptance.Tests.csproj" />
     <Project Path="tests/Dteam.Architecture.Tests/Dteam.Architecture.Tests.csproj" />
     <Project Path="tests/Dteam.Domain.Tests/Dteam.Domain.Tests.csproj" />
+    <Project Path="tests/Dteam.E2E.Tests/Dteam.E2E.Tests.csproj" />
     <Project Path="tests/Dteam.Integration.Tests/Dteam.Integration.Tests.csproj" />
+    <Project Path="tests/Dteam.Ui.Tests/Dteam.Ui.Tests.csproj" />
   </Folder>
 </Solution>
