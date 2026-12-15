@@ -7,6 +7,8 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
     private readonly SqlCipherOptions _options;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private SqliteConnection? _writerConnection;
+    private int _activeReaders;
+    private volatile bool _wiped;
     private bool _disposed;
 
     static SqlCipherConnectionFactory()
@@ -26,6 +28,13 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
         {
             throw new ArgumentException("EncryptionKey is required.", nameof(options));
         }
+
+        if (options.EncryptionKey.Contains('\0', StringComparison.Ordinal))
+        {
+            throw new ArgumentException("EncryptionKey must not contain null characters.", nameof(options));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(options.BusyTimeoutMs, 0, nameof(options));
 
         _options = options;
     }
@@ -48,9 +57,19 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
         CancellationToken ct = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_wiped)
+        {
+            throw new InvalidOperationException("Database has been wiped.");
+        }
+
         await _writeLock.WaitAsync(ct);
         try
         {
+            if (_wiped)
+            {
+                throw new InvalidOperationException("Database has been wiped.");
+            }
+
             SqliteConnection conn = await GetOrOpenWriterAsync(ct);
             await using SqliteTransaction tx = (SqliteTransaction)await conn.BeginTransactionAsync(
                 System.Data.IsolationLevel.Serializable,
@@ -63,7 +82,7 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
             }
             catch
             {
-                await tx.RollbackAsync(ct);
+                await tx.RollbackAsync(CancellationToken.None);
                 throw;
             }
         }
@@ -78,8 +97,26 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
         CancellationToken ct = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        await using SqliteConnection conn = await OpenConfiguredConnectionAsync(ct);
-        return await action(conn);
+        if (_wiped)
+        {
+            throw new InvalidOperationException("Database has been wiped.");
+        }
+
+        Interlocked.Increment(ref _activeReaders);
+        try
+        {
+            if (_wiped)
+            {
+                throw new InvalidOperationException("Database has been wiped.");
+            }
+
+            await using SqliteConnection conn = await OpenConfiguredConnectionAsync(isWriter: false, ct);
+            return await action(conn);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _activeReaders);
+        }
     }
 
     public async Task WipeOnSessionRevokedAsync(CancellationToken ct = default)
@@ -88,15 +125,25 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
         await _writeLock.WaitAsync(ct);
         try
         {
+            _wiped = true;
+
+            while (Volatile.Read(ref _activeReaders) > 0)
+            {
+                await Task.Delay(10, ct);
+            }
+
             if (_writerConnection is not null)
             {
-                await using SqliteCommand cmd = _writerConnection.CreateCommand();
-                cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
-                await cmd.ExecuteNonQueryAsync(ct);
-
+                await ExecutePragmaAsync(_writerConnection, "PRAGMA wal_checkpoint(TRUNCATE);", ct);
                 await _writerConnection.CloseAsync();
                 await _writerConnection.DisposeAsync();
                 _writerConnection = null;
+            }
+            else if (File.Exists(_options.DatabasePath))
+            {
+                await using SqliteConnection temp = await OpenConfiguredConnectionAsync(isWriter: false, ct);
+                await ExecutePragmaAsync(temp, "PRAGMA wal_checkpoint(TRUNCATE);", ct);
+                await temp.CloseAsync();
             }
 
             SqliteConnection.ClearAllPools();
@@ -127,11 +174,17 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
             return _writerConnection;
         }
 
-        _writerConnection = await OpenConfiguredConnectionAsync(ct);
+        if (_writerConnection is not null)
+        {
+            await _writerConnection.DisposeAsync();
+            _writerConnection = null;
+        }
+
+        _writerConnection = await OpenConfiguredConnectionAsync(isWriter: true, ct);
         return _writerConnection;
     }
 
-    private async Task<SqliteConnection> OpenConfiguredConnectionAsync(CancellationToken ct)
+    private async Task<SqliteConnection> OpenConfiguredConnectionAsync(bool isWriter, CancellationToken ct)
     {
         string? dir = Path.GetDirectoryName(_options.DatabasePath);
         if (!string.IsNullOrEmpty(dir))
@@ -151,8 +204,12 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
 
         string escapedKey = _options.EncryptionKey.Replace("'", "''", StringComparison.Ordinal);
         await ExecutePragmaAsync(conn, $"PRAGMA key = '{escapedKey}';", ct);
-        await ExecutePragmaAsync(conn, "PRAGMA journal_mode = WAL;", ct);
         await ExecutePragmaAsync(conn, $"PRAGMA busy_timeout = {_options.BusyTimeoutMs};", ct);
+        if (isWriter)
+        {
+            await ExecutePragmaAsync(conn, "PRAGMA journal_mode = WAL;", ct);
+        }
+
         await ExecutePragmaAsync(conn, "PRAGMA synchronous = NORMAL;", ct);
 
         return conn;

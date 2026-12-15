@@ -16,10 +16,12 @@ public sealed class LotoWatchdog
     private readonly ISqlCipherConnectionFactory _connectionFactory;
     private readonly LotoWatchdogOptions _options;
     private readonly TimeProvider _timeProvider;
+    private readonly Lock _stateLock = new();
 
     private long _lastHeartbeatTimestamp;
     private long? _leaseStartTimestamp;
     private TimeSpan _leaseDuration;
+    private bool _isLockedOut;
 
     public LotoWatchdog(
         ISqlCipherConnectionFactory connectionFactory,
@@ -56,24 +58,57 @@ public sealed class LotoWatchdog
 
     public void RecordHeartbeatAck()
     {
-        _lastHeartbeatTimestamp = _timeProvider.GetTimestamp();
+        lock (_stateLock)
+        {
+            _lastHeartbeatTimestamp = _timeProvider.GetTimestamp();
+        }
     }
 
     public void GrantOfflineLease(TimeSpan? requestedTtl = null)
     {
         TimeSpan ttl = requestedTtl ?? _options.OfflineLeaseMaxTtl;
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(ttl, TimeSpan.Zero, nameof(requestedTtl));
+
         if (ttl > _options.OfflineLeaseMaxTtl)
         {
             ttl = _options.OfflineLeaseMaxTtl;
         }
 
-        _leaseStartTimestamp = _timeProvider.GetTimestamp();
-        _leaseDuration = ttl;
+        lock (_stateLock)
+        {
+            _leaseStartTimestamp = _timeProvider.GetTimestamp();
+            _leaseDuration = ttl;
+        }
     }
 
     public async Task<LotoWatchdogState> EvaluateAsync(CancellationToken ct = default)
     {
-        TimeSpan sinceHeartbeat = _timeProvider.GetElapsedTime(_lastHeartbeatTimestamp);
+        bool memoryLocked;
+        lock (_stateLock)
+        {
+            memoryLocked = _isLockedOut;
+        }
+
+        if (memoryLocked || await IsLockedOutAsync(ct))
+        {
+            lock (_stateLock)
+            {
+                _isLockedOut = true;
+            }
+
+            return LotoWatchdogState.EmergencyLockout;
+        }
+
+        TimeSpan sinceHeartbeat;
+        long? leaseStart;
+        TimeSpan leaseDuration;
+        lock (_stateLock)
+        {
+            sinceHeartbeat = _timeProvider.GetElapsedTime(_lastHeartbeatTimestamp);
+            leaseStart = _leaseStartTimestamp;
+            leaseDuration = _leaseDuration;
+        }
+
         if (sinceHeartbeat <= _options.HeartbeatCadence)
         {
             await PersistStateAsync(LotoWatchdogState.Connected, isLockedOut: false, reason: null, ct);
@@ -86,14 +121,19 @@ public sealed class LotoWatchdog
             return LotoWatchdogState.GracePeriod;
         }
 
-        if (_leaseStartTimestamp is not null)
+        if (leaseStart is not null)
         {
-            TimeSpan leaseElapsed = _timeProvider.GetElapsedTime(_leaseStartTimestamp.Value);
-            if (leaseElapsed <= _leaseDuration)
+            TimeSpan leaseElapsed = _timeProvider.GetElapsedTime(leaseStart.Value);
+            if (leaseElapsed <= leaseDuration)
             {
                 await PersistStateAsync(LotoWatchdogState.OfflineLeaseActive, isLockedOut: false, reason: "Valid offline LOTO lease.", ct);
                 return LotoWatchdogState.OfflineLeaseActive;
             }
+        }
+
+        lock (_stateLock)
+        {
+            _isLockedOut = true;
         }
 
         await PersistStateAsync(
@@ -102,6 +142,21 @@ public sealed class LotoWatchdog
             reason: "Grace window expired without a valid offline LOTO lease.",
             ct);
         return LotoWatchdogState.EmergencyLockout;
+    }
+
+    public async Task ConfirmZeroEnergyAndClearLockoutAsync(CancellationToken ct = default)
+    {
+        lock (_stateLock)
+        {
+            _isLockedOut = false;
+            _lastHeartbeatTimestamp = _timeProvider.GetTimestamp();
+        }
+
+        await PersistStateAsync(
+            LotoWatchdogState.Connected,
+            isLockedOut: false,
+            reason: "Zero Energy re-confirmed by server.",
+            ct);
     }
 
     public Task<LotoWatchdogState> OnResumeAsync(CancellationToken ct = default) => EvaluateAsync(ct);

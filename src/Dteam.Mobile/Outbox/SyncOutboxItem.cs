@@ -26,14 +26,17 @@ public sealed record SyncOutboxItem(
         string? attachmentPath = null,
         string? attachmentSha256 = null)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(commandType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(payloadJson);
+
         return new SyncOutboxItem(
             Guid.CreateVersion7(),
             Guid.CreateVersion7(),
-            commandType,
+            commandType.Trim(),
             payloadJson,
             attachmentPath,
             attachmentSha256,
-            createdAtUtc ?? DateTimeOffset.UtcNow,
+            (createdAtUtc ?? DateTimeOffset.UtcNow).ToUniversalTime(),
             0,
             null,
             SyncOutboxStatus.Pending);

@@ -16,7 +16,7 @@ public sealed class SyncOutboxStore(ISqlCipherConnectionFactory connectionFactor
                     """
                     CREATE TABLE IF NOT EXISTS sync_outbox (
                         id TEXT PRIMARY KEY,
-                        idempotency_key TEXT NOT NULL,
+                        idempotency_key TEXT NOT NULL UNIQUE,
                         command_type TEXT NOT NULL,
                         payload_json TEXT NOT NULL,
                         attachment_path TEXT NULL,
@@ -59,7 +59,7 @@ public sealed class SyncOutboxStore(ISqlCipherConnectionFactory connectionFactor
                 cmd.Parameters.AddWithValue("$payload", item.PayloadJson);
                 cmd.Parameters.AddWithValue("$attPath", (object?)item.AttachmentPath ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$attSha", (object?)item.AttachmentSha256 ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("$createdAt", item.CreatedAtUtc.ToString("O"));
+                cmd.Parameters.AddWithValue("$createdAt", item.CreatedAtUtc.ToUniversalTime().ToString("O"));
                 cmd.Parameters.AddWithValue("$attempts", item.AttemptCount);
                 cmd.Parameters.AddWithValue("$err", (object?)item.LastError ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$status", (int)item.Status);

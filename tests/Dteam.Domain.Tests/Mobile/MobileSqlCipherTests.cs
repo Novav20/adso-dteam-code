@@ -40,7 +40,7 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
             await cmd.ExecuteNonQueryAsync();
         });
 
-        (string? journalMode, long busyTimeout) = await factory.ExecuteReadAsync(async conn =>
+        (string? journalMode, long busyTimeout, long synchronous) = await factory.ExecuteReadAsync(async conn =>
         {
             await using SqliteCommand jm = conn.CreateCommand();
             jm.CommandText = "PRAGMA journal_mode;";
@@ -49,11 +49,16 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
             await using SqliteCommand bt = conn.CreateCommand();
             bt.CommandText = "PRAGMA busy_timeout;";
             long timeout = (long)(await bt.ExecuteScalarAsync())!;
-            return (mode, timeout);
+
+            await using SqliteCommand sy = conn.CreateCommand();
+            sy.CommandText = "PRAGMA synchronous;";
+            long sync = (long)(await sy.ExecuteScalarAsync())!;
+            return (mode, timeout, sync);
         });
 
         journalMode.ShouldBe("wal");
         busyTimeout.ShouldBe(5000);
+        synchronous.ShouldBe(1);
 
         // Opening without key must fail
         await using SqliteConnection unkeyed = new($"Data Source={DbPath};Pooling=false");
@@ -169,6 +174,56 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
         time.Advance(TimeSpan.FromMinutes(11));
         (await watchdog.EvaluateAsync()).ShouldBe(LotoWatchdogState.EmergencyLockout);
         (await watchdog.IsLockedOutAsync()).ShouldBeTrue();
+
+        // Sticky lockout across restart & RecordHeartbeatAck()
+        LotoWatchdog restarted = new(factory, new LotoWatchdogOptions(), time);
+        restarted.RecordHeartbeatAck();
+        (await restarted.OnResumeAsync()).ShouldBe(LotoWatchdogState.EmergencyLockout);
+        (await restarted.IsLockedOutAsync()).ShouldBeTrue();
+
+        // Explicit Zero Energy confirmation clears lockout
+        await restarted.ConfirmZeroEnergyAndClearLockoutAsync();
+        (await restarted.EvaluateAsync()).ShouldBe(LotoWatchdogState.Connected);
+        (await restarted.IsLockedOutAsync()).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task SyncOutbox_ShouldSortMixedOffsetsChronologically_InUtc()
+    {
+        await using SqlCipherConnectionFactory factory = new(new SqlCipherOptions(DbPath, "offset-key"));
+        SyncOutboxStore store = new(factory);
+        await store.EnsureSchemaAsync();
+
+        // 12:00 UTC == 07:00-05:00; 11:30 UTC == 13:30+02:00; 12:15 UTC
+        SyncOutboxItem earliest = SyncOutboxItem.Create("Earliest_Plus2", "{}", new DateTimeOffset(2026, 12, 15, 13, 30, 0, TimeSpan.FromHours(2)));
+        SyncOutboxItem middle = SyncOutboxItem.Create("Middle_Minus5", "{}", new DateTimeOffset(2026, 12, 15, 7, 0, 0, TimeSpan.FromHours(-5)));
+        SyncOutboxItem latest = SyncOutboxItem.Create("Latest_Utc", "{}", new DateTimeOffset(2026, 12, 15, 12, 15, 0, TimeSpan.Zero));
+
+        await store.EnqueueAsync(latest);
+        await store.EnqueueAsync(middle);
+        await store.EnqueueAsync(earliest);
+
+        IReadOnlyList<SyncOutboxItem> fifo = await store.GetPendingFifoAsync();
+        fifo.Select(x => x.CommandType).ShouldBe(["Earliest_Plus2", "Middle_Minus5", "Latest_Utc"]);
+    }
+
+    [Fact]
+    public async Task LotoWatchdog_ShouldCapLeaseAt60Minutes_AndRejectNonPositiveTtl()
+    {
+        await using SqlCipherConnectionFactory factory = new(new SqlCipherOptions(DbPath, "lease-key"));
+        FakeTimeProvider time = new();
+        LotoWatchdog watchdog = new(factory, new LotoWatchdogOptions(), time);
+        await watchdog.EnsureSchemaAsync();
+
+        Should.Throw<ArgumentOutOfRangeException>(() => watchdog.GrantOfflineLease(TimeSpan.Zero));
+        Should.Throw<ArgumentOutOfRangeException>(() => watchdog.GrantOfflineLease(TimeSpan.FromMinutes(-5)));
+
+        watchdog.GrantOfflineLease(TimeSpan.FromMinutes(120));
+        time.Advance(TimeSpan.FromMinutes(59));
+        (await watchdog.EvaluateAsync()).ShouldBe(LotoWatchdogState.OfflineLeaseActive);
+
+        time.Advance(TimeSpan.FromMinutes(2));
+        (await watchdog.EvaluateAsync()).ShouldBe(LotoWatchdogState.EmergencyLockout);
     }
 
     private sealed class FakeDispatcher(string? failOnCommand) : ISyncCommandDispatcher
