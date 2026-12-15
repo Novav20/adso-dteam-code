@@ -22,6 +22,8 @@ csharp_style_var_when_type_is_apparent = true:suggestion
 # Simplification & Qualification Rules (enforced as errors under TreatWarningsAsErrors=true)
 dotnet_diagnostic.IDE0001.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.CA2016.severity = warning
+dotnet_diagnostic.RS0030.severity = warning
 dotnet_style_qualification_for_field = false:warning
 dotnet_style_qualification_for_property = false:warning
 dotnet_style_qualification_for_method = false:warning
@@ -40,6 +42,10 @@ dotnet_naming_rule.members_should_be_pascal_case.severity = warning
 dotnet_naming_rule.members_should_be_pascal_case.symbols = public_members
 dotnet_naming_rule.members_should_be_pascal_case.style = pascal_case
 
+dotnet_naming_rule.constants_should_be_pascal_case.severity = error
+dotnet_naming_rule.constants_should_be_pascal_case.symbols = constants
+dotnet_naming_rule.constants_should_be_pascal_case.style = pascal_case
+
 dotnet_naming_rule.private_fields_should_be_camel_case_with_underscore.severity = warning
 dotnet_naming_rule.private_fields_should_be_camel_case_with_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_should_be_camel_case_with_underscore.style = camel_case_underscore
@@ -52,6 +58,10 @@ dotnet_naming_symbols.types.applicable_accessibilities = public, internal, priva
 
 dotnet_naming_symbols.public_members.applicable_kinds = property, method, event
 dotnet_naming_symbols.public_members.applicable_accessibilities = public, internal, protected, protected_internal
+
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.applicable_accessibilities = public, internal, private, protected, protected_internal, private_protected
+dotnet_naming_symbols.constants.required_modifiers = const
 
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private

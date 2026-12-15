@@ -18,7 +18,7 @@
 </div>
 
 @code {
-    private const string _jsModulePath = "./_content/Dteam.Ui/js/canvasViewport2d.js";
+    private const string JsModulePath = "./_content/Dteam.Ui/js/canvasViewport2d.js";
 
     private ElementReference _viewportHost;
     private IJSObjectReference? _jsModule;
@@ -103,7 +103,7 @@
 
         if (_jsModule is null)
         {
-            _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", _jsModulePath);
+            _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>("import", JsModulePath);
             _dotNetRef = DotNetObjectReference.Create(this);
         }
 

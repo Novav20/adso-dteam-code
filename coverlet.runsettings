@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura,opencover</Format>
+          <Include>[Dteam.Shared]*,[Dteam.Taxonomy]Dteam.Taxonomy.Domain.*,[Dteam.Visualization]Dteam.Visualization.Domain.*,[Dteam.Visualization]Dteam.Visualization.Application.*,[Dteam.Mobile]Dteam.Mobile.Safety.*,[Dteam.Mobile]Dteam.Mobile.Outbox.*,[Dteam.Mobile]Dteam.Mobile.Lifecycle.*,[Dteam.Mobile]Dteam.Mobile.Persistence.*,[Dteam.Ui]Dteam.Ui.Canvas.*,[Dteam.Ui]Dteam.Ui.Components.DteamIconCatalog*</Include>
+          <Exclude>[*.Tests]*,[*]*Migrations.*,[Dteam.Contracts]*.Enums.*</Exclude>
+          <ExcludeByFile>**/Migrations/*.cs,**/*.g.cs</ExcludeByFile>
+          <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

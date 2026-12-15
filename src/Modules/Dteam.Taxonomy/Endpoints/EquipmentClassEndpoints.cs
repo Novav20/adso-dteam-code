@@ -16,7 +16,8 @@ public static class EquipmentClassEndpoints
             .WithTags("Taxonomy");
 
         group.MapGet("/", async (EquipmentClassService service, CancellationToken ct) =>
-            TypedResults.Ok(await service.ListAsync(ct)));
+            TypedResults.Ok(await service.ListAsync(ct)))
+            .Produces<IReadOnlyList<EquipmentClassDto>>(StatusCodes.Status200OK);
 
         group.MapGet("/{id:guid}", async (Guid id, EquipmentClassService service, CancellationToken ct) =>
         {
@@ -24,7 +25,9 @@ public static class EquipmentClassEndpoints
             return result.IsSuccess
                 ? TypedResults.Ok(result.Value)
                 : result.ToProblemDetails();
-        });
+        })
+        .Produces<EquipmentClassDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/", async (CreateEquipmentClassRequest request, EquipmentClassService service, CancellationToken ct) =>
         {
@@ -32,7 +35,10 @@ public static class EquipmentClassEndpoints
             return result.IsSuccess
                 ? TypedResults.Created($"/api/v1/taxonomy/equipment-classes/{result.Value!.Id}", result.Value)
                 : result.ToProblemDetails();
-        });
+        })
+        .Produces<EquipmentClassDto>(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPut("/{id:guid}", async (Guid id, UpdateEquipmentClassRequest request, EquipmentClassService service, CancellationToken ct) =>
         {
@@ -40,7 +46,11 @@ public static class EquipmentClassEndpoints
             return result.IsSuccess
                 ? TypedResults.Ok(result.Value)
                 : result.ToProblemDetails();
-        });
+        })
+        .Produces<EquipmentClassDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapDelete("/{id:guid}", async (Guid id, EquipmentClassService service, CancellationToken ct) =>
         {
@@ -48,7 +58,9 @@ public static class EquipmentClassEndpoints
             return result.IsSuccess
                 ? TypedResults.NoContent()
                 : result.ToProblemDetails();
-        });
+        })
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         return endpoints;
     }

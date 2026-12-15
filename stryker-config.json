@@ -1,0 +1,32 @@
+{
+  "stryker-config": {
+    "solution": "Dteam.slnx",
+    "target-framework": "net10.0",
+    "test-projects": [
+      "tests/Dteam.Domain.Tests/Dteam.Domain.Tests.csproj"
+    ],
+    "mutate": [
+      "Kernel/*.cs",
+      "Results/*.cs",
+      "Domain/*.cs",
+      "Safety/*.cs",
+      "Outbox/*.cs",
+      "Canvas/*.cs",
+      "!**/Migrations/**",
+      "!**/*.g.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 60,
+      "break": 50
+    },
+    "reporters": [
+      "progress",
+      "html",
+      "json"
+    ],
+    "coverage-analysis": "perTest",
+    "break-on-initial-test-failure": true,
+    "verbosity": "info"
+  }
+}

@@ -62,7 +62,7 @@
 
     <div class="dt-demo-canvas-frame">
         <CanvasViewport2D @ref="_canvasRef"
-                          SvgContent="@_samplePlantSvg"
+                          SvgContent="@SamplePlantSvg"
                           SelectedEquipmentTag="@_selectedTag"
                           OnEquipmentSelected="HandleEquipmentSelected"
                           OnEmptyCanvasClicked="HandleEmptyCanvasClicked" />
@@ -114,7 +114,7 @@
 </section>
 
 @code {
-    private const string _samplePlantSvg = """
+    private const string SamplePlantSvg = """
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img">
           <g id="L-CIVL-BOTM" class="dt-layer-civl-botm">
             <rect id="L-CIVL-PROP" x="30" y="30" width="940" height="480" rx="8"
