@@ -11,12 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
+      - name: Checkout SSoT docs repository
+        uses: actions/checkout@v7
+        with:
+          repository: Novav20/adso-dteam-docs
+          ref: main
+          path: docs-ssot
+      - name: Verify SSoT parity (enums & Gherkin)
+        shell: bash
+        run: |
+          python3 scripts/generate_contracts_enums.py --check --docs-root docs-ssot
+          python3 scripts/generate_gherkin_features.py --check --docs-root docs-ssot
+          rm -rf docs-ssot
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-
       - name: Guard against silenced NuGet audit warnings
         shell: bash
         run: |
@@ -24,18 +34,13 @@ jobs:
             echo "ERROR: Silencing NuGet audit warnings (NU1901..NU1904) in Directory.Build.props is forbidden."
             exit 1
           fi
-
       - name: Install MAUI Android Workload
         run: dotnet workload install maui-android
-
       - name: Restore & Build (Warnings as Errors + NuGetAudit)
         run: dotnet build Dteam.slnx --configuration Release
-
       - name: Enforce .editorconfig formatting
         run: dotnet format Dteam.slnx --verify-no-changes --no-restore
-
-      - name: Test
-        run: dotnet test Dteam.slnx --configuration Release --no-build
-
+      - name: Test (All Suites + Coverlet Coverage)
+        run: dotnet test Dteam.slnx --configuration Release --no-build --collect:"XPlat Code Coverage"
       - name: Audit Vulnerable Packages (Transitive)
         run: dotnet list Dteam.slnx package --vulnerable --include-transitive

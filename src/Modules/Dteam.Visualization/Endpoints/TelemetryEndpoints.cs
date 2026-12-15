@@ -131,7 +131,10 @@ public static class TelemetryEndpoints
                     alert);
 
                 return (IResult)TypedResults.Accepted((string?)null, response);
-            });
+            })
+            .Accepts<SimulateTelemetryBurstRequest>(true, "application/json")
+            .Produces<SimulateTelemetryBurstResponse>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
         }
 
         return endpoints;

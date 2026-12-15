@@ -13,6 +13,14 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
+  <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
+  </ItemGroup>
+
   <!-- Safe NuGet & License Policy: ban AutoMapper, MediatR, FluentAssertions (v8+), MassTransit (v9+) -->
   <Target Name="EnforceSafePackagePolicy" BeforeTargets="CollectPackageReferences">
     <ItemGroup>

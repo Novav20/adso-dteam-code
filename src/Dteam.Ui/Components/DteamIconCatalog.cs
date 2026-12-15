@@ -4,9 +4,9 @@ namespace Dteam.Ui.Components;
 
 public static class DteamIconCatalog
 {
-    private const string _iconPrefix = "icon-";
-    private const string _spritePath = "_content/Dteam.Ui/assets/icons.svg#icon-";
-    private const string _fallbackInitials = "NA";
+    private const string IconPrefix = "icon-";
+    private const string SpritePath = "_content/Dteam.Ui/assets/icons.svg#icon-";
+    private const string FallbackInitials = "NA";
     private static readonly char[] _separators = ['-', '_', '/', ' ', '.'];
 
     private static readonly string[] _knownIconNames =
@@ -64,9 +64,9 @@ public static class DteamIconCatalog
         }
 
         string trimmed = name.Trim();
-        if (trimmed.StartsWith(_iconPrefix, StringComparison.OrdinalIgnoreCase))
+        if (trimmed.StartsWith(IconPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            trimmed = trimmed[_iconPrefix.Length..];
+            trimmed = trimmed[IconPrefix.Length..];
         }
 
         return trimmed.ToLowerInvariant();
@@ -90,7 +90,7 @@ public static class DteamIconCatalog
 
     public static string GetSpriteHref(string name)
     {
-        return _spritePath + NormalizeName(name);
+        return SpritePath + NormalizeName(name);
     }
 
     public static string BuildInitials(string? name)
@@ -98,7 +98,7 @@ public static class DteamIconCatalog
         string normalized = NormalizeName(name);
         if (normalized.Length == 0)
         {
-            return _fallbackInitials;
+            return FallbackInitials;
         }
 
         string[] rawSegments = normalized.Split(_separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -114,7 +114,7 @@ public static class DteamIconCatalog
 
         if (segments.Count == 0)
         {
-            return _fallbackInitials;
+            return FallbackInitials;
         }
 
         if (segments.Count == 1)

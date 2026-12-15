@@ -7,12 +7,13 @@ using Dteam.Visualization.Endpoints;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
-builder.Services.AddOpenApi();
 
+builder.Services.AddOpenApi();
 builder.AddTaxonomyModule();
 builder.AddVisualizationModule();
 
@@ -21,8 +22,13 @@ var app = builder.Build();
 bool isDevOrTesting = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing");
 if (isDevOrTesting)
 {
-    await app.Services.MigrateTaxonomyAsync();
-    await app.Services.MigrateVisualizationAsync();
+    bool skipMigrations = app.Configuration.GetValue<bool>("Dteam:SkipMigrations");
+    if (!skipMigrations)
+    {
+        await app.Services.MigrateTaxonomyAsync();
+        await app.Services.MigrateVisualizationAsync();
+    }
+
     app.MapOpenApi();
 }
 
@@ -32,3 +38,5 @@ app.MapTaxonomyEndpoints();
 app.MapVisualizationEndpoints(includeDevelopmentEndpoints: isDevOrTesting);
 
 app.Run();
+
+public sealed class DteamApiEntryPoint;
