@@ -1,5 +1,4 @@
 using Dteam.Mobile.Lifecycle;
-using Microsoft.Maui.Networking;
 
 namespace Dteam.Mobile;
 

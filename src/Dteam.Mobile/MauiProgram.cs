@@ -2,7 +2,6 @@ using Dteam.Mobile.Lifecycle;
 using Dteam.Mobile.Outbox;
 using Dteam.Mobile.Persistence;
 using Dteam.Mobile.Safety;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Dteam.Mobile;
 
