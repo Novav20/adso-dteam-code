@@ -17,6 +17,8 @@ public static class EquipmentClassEndpoints
 
         group.MapGet("/", async (EquipmentClassService service, CancellationToken ct) =>
             TypedResults.Ok(await service.ListAsync(ct)))
+            .WithSummary("List ISO 14224 equipment classes")
+            .WithDescription("Returns all registered ISO 14224 equipment classes ordered by class name.")
             .Produces<IReadOnlyList<EquipmentClassDto>>(StatusCodes.Status200OK);
 
         group.MapGet("/{id:guid}", async (Guid id, EquipmentClassService service, CancellationToken ct) =>
@@ -26,6 +28,8 @@ public static class EquipmentClassEndpoints
                 ? TypedResults.Ok(result.Value)
                 : result.ToProblemDetails();
         })
+        .WithSummary("Get equipment class by ID")
+        .WithDescription("Retrieves a single ISO 14224 equipment class by its unique identifier.")
         .Produces<EquipmentClassDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -36,6 +40,8 @@ public static class EquipmentClassEndpoints
                 ? TypedResults.Created($"/api/v1/taxonomy/equipment-classes/{result.Value!.Id}", result.Value)
                 : result.ToProblemDetails();
         })
+        .WithSummary("Create equipment class")
+        .WithDescription("Creates a new ISO 14224 equipment class and returns the created resource.")
         .Produces<EquipmentClassDto>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status409Conflict);
@@ -47,6 +53,8 @@ public static class EquipmentClassEndpoints
                 ? TypedResults.Ok(result.Value)
                 : result.ToProblemDetails();
         })
+        .WithSummary("Update equipment class")
+        .WithDescription("Updates an existing ISO 14224 equipment class by its unique identifier.")
         .Produces<EquipmentClassDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)
@@ -59,6 +67,8 @@ public static class EquipmentClassEndpoints
                 ? TypedResults.NoContent()
                 : result.ToProblemDetails();
         })
+        .WithSummary("Delete equipment class")
+        .WithDescription("Deletes an ISO 14224 equipment class by its unique identifier.")
         .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status404NotFound);
 

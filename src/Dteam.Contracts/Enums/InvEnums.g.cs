@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>Controlled vocabulary for InventoryTransaction.transactionType (DT-DM-DOC-001 §4).</summary>
 public enum InventoryTransactionType
 {
     /// <summary>Inventory input (purchase, return, transfer).</summary>
@@ -16,6 +17,7 @@ public enum InventoryTransactionType
     Adjustment
 }
 
+/// <summary>Controlled vocabulary for SparePart.status (DT-DM-DOC-001 §4).</summary>
 public enum SparePartStatus
 {
     /// <summary>Active and available for consumption and purchases.</summary>
@@ -29,6 +31,7 @@ public enum SparePartStatus
     Suspended
 }
 
+/// <summary>Controlled vocabulary for SparePart.stockPolicy (DT-DM-DOC-001 §4).</summary>
 public enum SparePartStockPolicy
 {
     /// <summary>Replenish when inventory reaches an activation threshold (trigger).</summary>

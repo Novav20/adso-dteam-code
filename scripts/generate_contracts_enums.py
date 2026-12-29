@@ -42,13 +42,14 @@ def to_pascal_member(raw: str) -> str:
     return pascal
 
 
-def parse_enums(md_text: str) -> dict[str, list[tuple[str, list[tuple[str, str]]]]]:
+def parse_enums(md_text: str) -> dict[str, list[tuple[str, str, list[tuple[str, str, str]]]]]:
     in_s4 = False
     current_schema = "Common"
     current_enum: str | None = None
+    current_source: str | None = None
     in_table = False
     is_value_table = False
-    grouped: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {}
+    grouped: dict[str, list[tuple[str, str, list[tuple[str, str, str]]]]] = {}
 
     for line in md_text.splitlines():
         if line.startswith("## 4. Controlled Vocabulary"):
@@ -63,12 +64,14 @@ def parse_enums(md_text: str) -> dict[str, list[tuple[str, list[tuple[str, str]]
         if sm:
             current_schema = sm.group(1).title()
             current_enum = None
+            current_source = None
             in_table = False
             continue
 
         em = ENUM_RE.match(line)
         if em:
             current_enum = build_enum_name(em.group(1), em.group(2))
+            current_source = f"{em.group(1)}.{em.group(2)}"
             in_table = False
             is_value_table = False
             continue
@@ -79,7 +82,7 @@ def parse_enums(md_text: str) -> dict[str, list[tuple[str, list[tuple[str, str]]
                 in_table = True
                 is_value_table = bool(cells and cells[0].lower() == "value")
                 if is_value_table:
-                    grouped.setdefault(current_schema, []).append((current_enum, []))
+                    grouped.setdefault(current_schema, []).append((current_enum, current_source or current_enum, []))
                 continue
             if all(set(c) <= set("-: ") for c in cells):
                 continue
@@ -88,7 +91,7 @@ def parse_enums(md_text: str) -> dict[str, list[tuple[str, list[tuple[str, str]]
                 member = to_pascal_member(wire)
                 meaning = _clean_doc_text(cells[1]) if len(cells) > 1 else ""
                 summary = meaning or wire
-                grouped[current_schema][-1][1].append((member, wire, summary))
+                grouped[current_schema][-1][2].append((member, wire, summary))
         elif in_table:
             in_table = False
 
@@ -101,7 +104,7 @@ def _clean_doc_text(raw: str) -> str:
     return text.strip()
 
 
-def render_schema_file(enums: list[tuple[str, list[tuple[str, str, str]]]]) -> str:
+def render_schema_file(enums: list[tuple[str, str, list[tuple[str, str, str]]]]) -> str:
     from xml.sax.saxutils import escape
 
     lines = [
@@ -111,7 +114,8 @@ def render_schema_file(enums: list[tuple[str, list[tuple[str, str, str]]]]) -> s
         "namespace Dteam.Contracts.Enums;",
         "",
     ]
-    for enum_name, members in enums:
+    for enum_name, source_ref, members in enums:
+        lines.append(f"/// <summary>Controlled vocabulary for {escape(source_ref)} (DT-DM-DOC-001 §4).</summary>")
         lines.append(f"public enum {enum_name}")
         lines.append("{")
         for idx, (member, wire, summary) in enumerate(members):
@@ -145,7 +149,7 @@ def main() -> int:
     # Verify unique enum names and PascalCase members
     seen_names: set[str] = set()
     for enums in grouped.values():
-        for enum_name, members in enums:
+        for enum_name, _, members in enums:
             if enum_name in seen_names:
                 print(f"ERROR: Duplicate enum name '{enum_name}'.", file=sys.stderr)
                 return 1

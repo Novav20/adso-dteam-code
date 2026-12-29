@@ -60,6 +60,30 @@ public sealed partial class OpenApiAndAcceptanceParityTests
         brokenRefs.ShouldBeEmpty(string.Join(Environment.NewLine, brokenRefs));
 
         JsonElement paths = root.GetProperty("paths");
+        foreach (JsonProperty pathProp in paths.EnumerateObject())
+        {
+            foreach (JsonProperty opProp in pathProp.Value.EnumerateObject())
+            {
+                if (opProp.Name is not ("get" or "post" or "put" or "patch" or "delete"))
+                {
+                    continue;
+                }
+
+                string opLabel = $"{opProp.Name.ToUpperInvariant()} {pathProp.Name}";
+                opProp.Value.TryGetProperty("summary", out JsonElement summaryEl).ShouldBeTrue(
+                    $"OpenAPI operation '{opLabel}' is missing 'summary'.");
+                string? summary = summaryEl.GetString();
+                string.IsNullOrWhiteSpace(summary).ShouldBeFalse(
+                    $"OpenAPI operation '{opLabel}' has an empty 'summary'.");
+
+                opProp.Value.TryGetProperty("description", out JsonElement descriptionEl).ShouldBeTrue(
+                    $"OpenAPI operation '{opLabel}' is missing 'description'.");
+                string? description = descriptionEl.GetString();
+                string.IsNullOrWhiteSpace(description).ShouldBeFalse(
+                    $"OpenAPI operation '{opLabel}' has an empty 'description'.");
+            }
+        }
+
         paths.TryGetProperty(TaxonomyCollectionPath, out JsonElement taxonomyCollection).ShouldBeTrue();
         paths.TryGetProperty(TaxonomyItemPath, out JsonElement taxonomyItem).ShouldBeTrue();
         paths.TryGetProperty(TelemetrySignalsPath, out JsonElement telemetrySignals).ShouldBeTrue();
