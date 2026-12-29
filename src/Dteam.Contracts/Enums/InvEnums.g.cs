@@ -5,26 +5,26 @@ namespace Dteam.Contracts.Enums;
 
 public enum InventoryTransactionType
 {
-    /// <summary>Inventory input (purchase, return, transfer). (Stock Intake)</summary>
+    /// <summary>Inventory input (purchase, return, transfer).</summary>
     [JsonStringEnumMemberName("RECEIPT")]
     Receipt,
-    /// <summary>Inventory output (consumption in Work Order). (Charge to WO Costs)</summary>
+    /// <summary>Inventory output (consumption in Work Order).</summary>
     [JsonStringEnumMemberName("ISSUE")]
     Issue,
-    /// <summary>Manual/automatic adjustment due to physical count discrepancy. (Inventory Reconciliation)</summary>
+    /// <summary>Manual/automatic adjustment due to physical count discrepancy.</summary>
     [JsonStringEnumMemberName("ADJUSTMENT")]
     Adjustment
 }
 
 public enum SparePartStatus
 {
-    /// <summary>Active and available for consumption and purchases. (Stock Management)</summary>
+    /// <summary>Active and available for consumption and purchases.</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
-    /// <summary>Obsolete, no new purchase allowed (kept for history). (ISO 55001 Lifecycle)</summary>
+    /// <summary>Obsolete, no new purchase allowed (kept for history).</summary>
     [JsonStringEnumMemberName("OBSOLETE")]
     Obsolete,
-    /// <summary>Temporarily blocked due to quality control or supplier issues. (Quality Control)</summary>
+    /// <summary>Temporarily blocked due to quality control or supplier issues.</summary>
     [JsonStringEnumMemberName("SUSPENDED")]
     Suspended
 }
