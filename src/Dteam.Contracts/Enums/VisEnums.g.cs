@@ -5,126 +5,173 @@ namespace Dteam.Contracts.Enums;
 
 public enum IsolationPointType
 {
+    /// <summary>Opening of circuit breakers or physical disconnection. (Electrical LOTO (OSHA))</summary>
     [JsonStringEnumMemberName("ELECTRICAL")]
     Electrical,
+    /// <summary>Mechanical locks, pins, or physical blocks. (Mechanical LOTO)</summary>
     [JsonStringEnumMemberName("MECHANICAL")]
     Mechanical,
+    /// <summary>Bleeding and locking of compressed air or gas lines. (Pneumatic LOTO)</summary>
     [JsonStringEnumMemberName("PNEUMATIC")]
     Pneumatic,
+    /// <summary>Closing of fluid valves and accumulator bleeding. (Hydraulic LOTO)</summary>
     [JsonStringEnumMemberName("HYDRAULIC")]
     Hydraulic,
+    /// <summary>Double Block and Bleed. (Chemical / Process LOTO)</summary>
     [JsonStringEnumMemberName("CHEMICAL")]
     Chemical,
+    /// <summary>Thermal isolation of hot or cryogenic surfaces. (Thermal LOTO)</summary>
     [JsonStringEnumMemberName("THERMAL")]
     Thermal,
+    /// <summary>Physical blocks to prevent suspended masses from falling. (Gravitational LOTO)</summary>
     [JsonStringEnumMemberName("GRAVITATIONAL")]
     Gravitational,
+    /// <summary>Controlled fallback for non-standard energy isolation (e.g., radiation, vacuum) requiring mandatory description. (Controlled Fallback (§2.3))</summary>
     [JsonStringEnumMemberName("OTHER")]
     Other
 }
 
 public enum MeshMappingStatus
 {
+    /// <summary>The asset is correctly linked to its active spatial representation in the twin. (Digital Linking)</summary>
     [JsonStringEnumMemberName("MAPPED")]
     Mapped,
+    /// <summary>The asset's spatial representation is missing or unpositioned. (Incomplete Twin)</summary>
     [JsonStringEnumMemberName("UNMAPPED")]
     Unmapped,
+    /// <summary>Consistency or loading error between the graphics engine and the DB. (Synchronization Error)</summary>
     [JsonStringEnumMemberName("SYNC_ERROR")]
     SyncError
 }
 
 public enum TelemetrySignalType
 {
+    /// <summary>Thermal measurement. (Temperature Sensor)</summary>
     [JsonStringEnumMemberName("TEMPERATURE")]
     Temperature,
+    /// <summary>Fluid/gas pressure measurement. (Pressure Sensor)</summary>
     [JsonStringEnumMemberName("PRESSURE")]
     Pressure,
+    /// <summary>Mechanical oscillation measurement. (Vibration Analysis)</summary>
     [JsonStringEnumMemberName("VIBRATION")]
     Vibration,
+    /// <summary>Flow rate measurement. (Flowmeter)</summary>
     [JsonStringEnumMemberName("FLOW_RATE")]
     FlowRate,
+    /// <summary>Electrical voltage measurement. (Voltage Sensor)</summary>
     [JsonStringEnumMemberName("VOLTAGE")]
     Voltage,
+    /// <summary>Electrical current measurement. (Ammeter / Current Transformer (CT))</summary>
     [JsonStringEnumMemberName("CURRENT")]
     Current,
+    /// <summary>Angular velocity measurement. (Tachometer)</summary>
     [JsonStringEnumMemberName("RPM")]
     Rpm,
+    /// <summary>Monotonic cumulative operating hour counter (MTTO-023). (Usage Hour Meter)</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
+    /// <summary>Monotonic cumulative start/actuation counter (MTTO-023). (Cycle Counter)</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
+    /// <summary>Cumulative travel/distance measurement (KILOMETERS). (Distance / Odometer Sensor)</summary>
     [JsonStringEnumMemberName("DISTANCE")]
     Distance,
+    /// <summary>Component wear/thickness loss measurement (WEAR_DEPTH_MM). (Wear / Ultrasonic Thickness Sensor)</summary>
     [JsonStringEnumMemberName("WEAR_DEPTH_MM")]
     WearDepthMm
 }
 
 public enum VisualLayerStatus
 {
+    /// <summary>Layer actively displayed in the spatial viewer. (Rendered State)</summary>
     [JsonStringEnumMemberName("VISIBLE")]
     Visible,
+    /// <summary>Layer temporarily hidden. (Rendered State)</summary>
     [JsonStringEnumMemberName("HIDDEN")]
     Hidden,
+    /// <summary>Layer visible with transparency to reveal interiors. (Rendered State)</summary>
     [JsonStringEnumMemberName("GHOSTED")]
     Ghosted
 }
 
 public enum WorkOrderIsolationStatus
 {
+    /// <summary>Isolation point linked to Work Order, physical lockout not yet applied. (LOTO Matrix Preparation)</summary>
     [JsonStringEnumMemberName("PENDING_ISOLATION")]
     PendingIsolation,
+    /// <summary>Physical padlock and tag applied, awaiting physical Try-Out verification. (OSHA 1910.147 (d)(4))</summary>
     [JsonStringEnumMemberName("ISOLATED")]
     Isolated,
+    /// <summary>Physical lockout and Try-Out attestation confirmed at zero energy. (OSHA 1910.147 (d)(6))</summary>
     [JsonStringEnumMemberName("VERIFIED_ZERO_ENERGY")]
     VerifiedZeroEnergy,
+    /// <summary>Governed by an active HMAC-SHA256 cryptographic offline safety lease (ADR-006). (Distributed LOTO Safety Lease)</summary>
     [JsonStringEnumMemberName("LEASED_OFFLINE")]
     LeasedOffline,
+    /// <summary>Padlock removed and energy restored following formal Work Permit closure. (LOTO Restoration)</summary>
     [JsonStringEnumMemberName("RELEASED")]
     Released
 }
 
 public enum WorkOrderIsolationTryOutMethod
 {
+    /// <summary>Direct dead-test on electrical conductors using a calibrated field multimeter. (NFPA 70E / OSHA 1910.147 (d)(6))</summary>
     [JsonStringEnumMemberName("MULTIMETER_PROBE")]
     MultimeterProbe,
+    /// <summary>Verification of depressurization by venting/bleeding to atmosphere. (Process Safety LOTO / API)</summary>
     [JsonStringEnumMemberName("ATMOSPHERIC_VENT_BLEED")]
     AtmosphericVentBleed,
+    /// <summary>Attempted local start to verify absence of mechanical motion. (Machine Safety / OSHA 1910.147 (d)(6))</summary>
     [JsonStringEnumMemberName("LOCAL_PUSHBUTTON_ATTEMPT")]
     LocalPushbuttonAttempt
 }
 
 public enum WorkPermitType
 {
+    /// <summary>Work with ignition sources or open flame (requires extinguisher). (Industrial Safety (OSHA))</summary>
     [JsonStringEnumMemberName("HOT_WORK")]
     HotWork,
+    /// <summary>Standard work without spark hazards (mechanical, cleaning). (Industrial Safety (OSHA))</summary>
     [JsonStringEnumMemberName("COLD_WORK")]
     ColdWork,
+    /// <summary>Entry into tanks, ducts, or areas with limited ventilation. (Confined Space (High Risk))</summary>
     [JsonStringEnumMemberName("CONFINED_SPACE")]
     ConfinedSpace,
+    /// <summary>Intervention in high or medium voltage lines (requires LOTO). (Electrical Risk)</summary>
     [JsonStringEnumMemberName("ELECTRICAL")]
     Electrical,
+    /// <summary>Work above 2.0 m (Res. 4272/2021 Art. 3) or 1.22 m / 1.83 m (OSHA 1910.28 / 1926.501) with fall risk; &gt;= 1.5 m unprotected edge (Art. 13). (Heights (OSHA 1910.28 / 1926.501; Res. 4272/2021))</summary>
     [JsonStringEnumMemberName("WORK_AT_HEIGHT")]
     WorkAtHeight,
+    /// <summary>Excavations, trenches, or deep earthworks. (Excavation (OSHA))</summary>
     [JsonStringEnumMemberName("EXCAVATION")]
     Excavation,
+    /// <summary>Handling or exposure to hazardous chemicals or noxious gases. (Chemical Risk)</summary>
     [JsonStringEnumMemberName("CHEMICAL")]
     Chemical,
+    /// <summary>Controlled fallback for specialized high-risk work permits not listed above. (Controlled Fallback (§2.3))</summary>
     [JsonStringEnumMemberName("OTHER")]
     Other
 }
 
 public enum WorkPermitStatus
 {
+    /// <summary>Permit prepared by the executor but not yet submitted. (Authorization Cycle)</summary>
     [JsonStringEnumMemberName("DRAFT")]
     Draft,
+    /// <summary>Submitted and in the process of evaluation and signature by the supervisor. (Authorization Cycle)</summary>
     [JsonStringEnumMemberName("PENDING")]
     Pending,
+    /// <summary>Formally authorized (enables the work order). (Active Permit / FSM Trigger)</summary>
     [JsonStringEnumMemberName("APPROVED")]
     Approved,
+    /// <summary>Automatically expired (the valid time window was exceeded). (Risk Control)</summary>
     [JsonStringEnumMemberName("EXPIRED")]
     Expired,
+    /// <summary>Immediately canceled due to unsafe conditions in the field. (Emergency Intervention)</summary>
     [JsonStringEnumMemberName("REVOKED")]
     Revoked,
+    /// <summary>Formally finished after concluding the intervention and removing LOTO. (Operation Closure)</summary>
     [JsonStringEnumMemberName("CLOSED")]
     Closed
 }

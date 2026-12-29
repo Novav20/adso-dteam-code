@@ -5,240 +5,328 @@ namespace Dteam.Contracts.Enums;
 
 public enum BacklogItemStatus
 {
+    /// <summary>Awaiting technical analysis or material definition. (Planning Queue)</summary>
     [JsonStringEnumMemberName("PENDING")]
     Pending,
+    /// <summary>Fully planned and ready to be scheduled. (Ready to Schedule)</summary>
     [JsonStringEnumMemberName("READY")]
     Ready,
+    /// <summary>Intentionally postponed (lack of budget or plant turnaround). (Queue Suspension)</summary>
     [JsonStringEnumMemberName("DEFERRED")]
     Deferred
 }
 
 public enum FailureRecordDetectionMethod
 {
+    /// <summary>Discovered during scheduled activities of the preventive plan. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("PERIODIC_MAINTENANCE")]
     PeriodicMaintenance,
+    /// <summary>Discovered when activating a function and comparing against standard. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("FUNCTIONAL_TESTING")]
     FunctionalTesting,
+    /// <summary>Discovered during planned visual inspection or NDT testing. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("INSPECTION")]
     Inspection,
+    /// <summary>Revealed during scheduled measurement rounds (vibration, offline thermography). (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("PERIODIC_CBM")]
     PeriodicCbm,
+    /// <summary>Observed specifically during pressure testing. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("PRESSURE_TESTING")]
     PressureTesting,
+    /// <summary>Revealed by alarms or online instrument readings (SCADA). (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("CONTINUOUS_CBM")]
     ContinuousCbm,
+    /// <summary>Discovered by unexpected interruption or reduction in production. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("PRODUCTION_INTERFERENCE")]
     ProductionInterference,
+    /// <summary>Discovered by senses (noise, smell, leak) during normal routines. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("CASUAL_OBSERVATION")]
     CasualObservation,
+    /// <summary>Observed while repairing a different failure. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("CORRECTIVE_MAINTENANCE")]
     CorrectiveMaintenance,
+    /// <summary>Discovered during an actual attempt to activate (e.g., failure of an ESD valve to close). (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("ON_DEMAND")]
     OnDemand,
+    /// <summary>Other unclassified detection method. (ISO 14224:2016 Table B.4)</summary>
     [JsonStringEnumMemberName("OTHER")]
     Other
 }
 
 public enum FailureRecordOperationalCondition
 {
+    /// <summary>In normal process operation at the time of the event. (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("RUNNING")]
     Running,
+    /// <summary>Occurred during the start-up process. (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("START_UP")]
     StartUp,
+    /// <summary>Occurred during the shutdown/take-out-of-service process. (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("RUN_DOWN")]
     RunDown,
+    /// <summary>In active standby (ready to operate immediately). (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("HOT_STANDBY")]
     HotStandby,
+    /// <summary>In passive standby (requires prior actions to operate). (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("COLD_STANDBY")]
     ColdStandby,
+    /// <summary>Available but not required by the process. (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("IDLE")]
     Idle,
+    /// <summary>Occurred during the execution of a functional test. (ISO 14224:2016 Table 6)</summary>
     [JsonStringEnumMemberName("TESTING")]
     Testing
 }
 
 public enum FailureRecordOperationalImpact
 {
+    /// <summary>Extensive catastrophic shutdown of production or facility. (ISO 14224:2016 Table C.2)</summary>
     [JsonStringEnumMemberName("EXTENSIVE_STOP")]
     ExtensiveStop,
+    /// <summary>Production shutdown above the acceptable plant limit. (ISO 14224:2016 Table C.2)</summary>
     [JsonStringEnumMemberName("STOP_ABOVE_ACCEPTABLE")]
     StopAboveAcceptable,
+    /// <summary>Production shutdown below the acceptable limit. (ISO 14224:2016 Table C.2)</summary>
     [JsonStringEnumMemberName("STOP_BELOW_ACCEPTABLE")]
     StopBelowAcceptable,
+    /// <summary>Minor or negligible production impact. (ISO 14224:2016 Table C.2)</summary>
     [JsonStringEnumMemberName("STOP_MINOR")]
     StopMinor
 }
 
 public enum FailureRecordStatus
 {
+    /// <summary>Captured partially or queued offline pending technical submission. (Field Execution)</summary>
     [JsonStringEnumMemberName("DRAFT")]
     Draft,
+    /// <summary>Submitted by technician upon technical Work Order completion (COMPLETE). (ISO 14224 Event Capture)</summary>
     [JsonStringEnumMemberName("REPORTED")]
     Reported,
+    /// <summary>Validated by Reliability Engineer or Supervisor during QA review. (Reliability Governance)</summary>
     [JsonStringEnumMemberName("VERIFIED")]
     Verified,
+    /// <summary>Locked permanently upon administrative Work Order closure (CLOSED). (ISO 9001 Record Control)</summary>
     [JsonStringEnumMemberName("CLOSED")]
     Closed
 }
 
 public enum MaintenancePlanFrequencyType
 {
+    /// <summary>The plan is driven by elapsed calendar time.</summary>
     [JsonStringEnumMemberName("CALENDAR_TIME")]
     CalendarTime,
+    /// <summary>The plan is driven by accumulated operating hours.</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
+    /// <summary>The plan is driven by cycles or starts.</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
+    /// <summary>The plan is driven by process signal thresholds, distance (KILOMETERS), or physical wear (WEAR_DEPTH_MM) telemetry (MTTO-023). (Condition-Based (ISO 13374))</summary>
     [JsonStringEnumMemberName("SENSOR_THRESHOLD")]
     SensorThreshold
 }
 
 public enum MaintenancePlanIntervalUnit
 {
+    /// <summary>Calendar interval measured in days. (Preventive Cadence)</summary>
     [JsonStringEnumMemberName("DAYS")]
     Days,
+    /// <summary>Calendar interval measured in weeks. (Preventive Cadence)</summary>
     [JsonStringEnumMemberName("WEEKS")]
     Weeks,
+    /// <summary>Calendar interval measured in months. (Preventive Cadence)</summary>
     [JsonStringEnumMemberName("MONTHS")]
     Months,
+    /// <summary>Calendar interval measured in years. (Preventive Cadence)</summary>
     [JsonStringEnumMemberName("YEARS")]
     Years,
+    /// <summary>Cumulative run-time hours from SCADA/hour meter (MTTO-023). (Usage-Based / CBM)</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
+    /// <summary>Cumulative actuation cycles or starts (MTTO-023). (Usage-Based / CBM)</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
+    /// <summary>Cumulative distance counter for mobile fleet assets. (Usage-Based / CBM)</summary>
     [JsonStringEnumMemberName("KILOMETERS")]
     Kilometers,
+    /// <summary>Physical thickness or wear delta threshold in millimeters. (Condition-Based (ISO 13374))</summary>
     [JsonStringEnumMemberName("WEAR_DEPTH_MM")]
     WearDepthMm
 }
 
 public enum MaintenancePlanMethod
 {
+    /// <summary>Systematic preventive maintenance (time/usage-based). (ISO 14224:2016 Table 8 (Preventive))</summary>
     [JsonStringEnumMemberName("PREVENTIVE")]
     Preventive,
+    /// <summary>Predictive monitoring (vibration analysis, thermography, etc.; mapped from CONDITION_BASED on generated WOs per DT-DM-DOC-002). (Predictive Analytics / RCM (ISO 13374))</summary>
     [JsonStringEnumMemberName("PREDICTIVE")]
     Predictive,
+    /// <summary>Direct actions triggered by sensor limits in telemetry. (ISO 14224:2016 Table 8 (Condition-based) / ISO 13374)</summary>
     [JsonStringEnumMemberName("CONDITION_BASED")]
     ConditionBased
 }
 
 public enum MaintenancePlanMonitoredSignalType
 {
+    /// <summary>Thermal threshold trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("TEMPERATURE")]
     Temperature,
+    /// <summary>Fluid/gas pressure differential or threshold trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("PRESSURE")]
     Pressure,
+    /// <summary>Mechanical oscillation threshold trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("VIBRATION")]
     Vibration,
+    /// <summary>Flow rate degradation trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("FLOW_RATE")]
     FlowRate,
+    /// <summary>Electrical voltage deviation trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("VOLTAGE")]
     Voltage,
+    /// <summary>Electrical current draw/overload threshold trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("CURRENT")]
     Current,
+    /// <summary>Angular velocity threshold trigger. (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("RPM")]
     Rpm,
+    /// <summary>Monotonic cumulative operating hour counter (MTTO-023). (Usage-Based Cadence (ISO 14224))</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
+    /// <summary>Monotonic cumulative start/actuation counter (MTTO-023). (Usage-Based Cadence (ISO 14224))</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
+    /// <summary>Cumulative travel/distance threshold trigger (KILOMETERS). (Usage-Based / CBM Cadence)</summary>
     [JsonStringEnumMemberName("DISTANCE")]
     Distance,
+    /// <summary>Component wear/thickness loss threshold trigger (WEAR_DEPTH_MM). (Condition-Based Monitoring (ISO 13374))</summary>
     [JsonStringEnumMemberName("WEAR_DEPTH_MM")]
     WearDepthMm
 }
 
 public enum MaintenancePlanRequiredSpecialty
 {
+    /// <summary>Mechanical interventions, transmission adjustment, alignment, and pumps. (Internal Vocabulary (SMRP Practices))</summary>
     [JsonStringEnumMemberName("MECHANICAL")]
     Mechanical,
+    /// <summary>Power systems, electric motors, switchboards, and substations. (Internal Vocabulary (SMRP Practices))</summary>
     [JsonStringEnumMemberName("ELECTRICAL")]
     Electrical,
+    /// <summary>Instrument calibration, control loops, and automation/PLCs. (Internal Vocabulary (SMRP Practices))</summary>
     [JsonStringEnumMemberName("INSTRUMENTATION_AND_CONTROL")]
     InstrumentationAndControl,
+    /// <summary>Lubrication routes, oil changes, and specialized greasing. (Internal Vocabulary (ISO 18436-4 / SMRP))</summary>
     [JsonStringEnumMemberName("LUBRICATION")]
     Lubrication,
+    /// <summary>Predictive monitoring routes (vibrations, thermography, ultrasound). (Internal Vocabulary (ISO 18436-2 / SMRP))</summary>
     [JsonStringEnumMemberName("CONDITION_MONITORING")]
     ConditionMonitoring,
+    /// <summary>Electronic boards, variable frequency drives, and digital components. (Internal Vocabulary (SMRP Practices))</summary>
     [JsonStringEnumMemberName("ELECTRONICS")]
     Electronics,
+    /// <summary>Welding, boilermaking, pipefitting, and structural repairs. (Internal Vocabulary (SMRP Practices))</summary>
     [JsonStringEnumMemberName("WELDING_FABRICATION")]
     WeldingFabrication,
+    /// <summary>Civil infrastructure, structures, lighting, and general services. (Internal Vocabulary (EAM Practices))</summary>
     [JsonStringEnumMemberName("FACILITIES")]
     Facilities
 }
 
 public enum MaintenancePlanStatus
 {
+    /// <summary>Plan in design or technical review phase, inactive. (Document control)</summary>
     [JsonStringEnumMemberName("DRAFT")]
     Draft,
+    /// <summary>Active and triggering work orders according to its cycle. (Operational)</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Temporarily deactivated due to outage or operational change. (Cycle suspension)</summary>
     [JsonStringEnumMemberName("INACTIVE")]
     Inactive,
+    /// <summary>Obsolete or replaced; retained for audit history. (ISO 55001 Lifecycle)</summary>
     [JsonStringEnumMemberName("ARCHIVED")]
     Archived
 }
 
 public enum MediaAttachmentFileType
 {
+    /// <summary>Portable Document Format.</summary>
     [JsonStringEnumMemberName("PDF")]
     Pdf,
+    /// <summary>JPEG image file.</summary>
     [JsonStringEnumMemberName("JPG")]
     Jpg,
+    /// <summary>Portable Network Graphics image file.</summary>
     [JsonStringEnumMemberName("PNG")]
     Png
 }
 
 public enum WorkOrderCriticality
 {
+    /// <summary>Total plant shutdown, imminent safety or environmental risk. (Maximum Criticality)</summary>
     [JsonStringEnumMemberName("EMERGENCY")]
     Emergency,
+    /// <summary>Failure with immediate operational impact; repair in under 24-48h. (High Priority)</summary>
     [JsonStringEnumMemberName("URGENT")]
     Urgent,
+    /// <summary>Plannable within weekly cycles and windows. (Medium Priority)</summary>
     [JsonStringEnumMemberName("NORMAL")]
     Normal,
+    /// <summary>Aesthetic tasks or minor operational convenience. (Low Priority)</summary>
     [JsonStringEnumMemberName("LOW")]
     Low
 }
 
 public enum WorkOrderCurrentStatus
 {
+    /// <summary>Definition of spare parts, LOTO permits, and resources. (FSM - Planning)</summary>
     [JsonStringEnumMemberName("PLANNING")]
     Planning,
+    /// <summary>Active waiting for spare parts in warehouse/purchasing. (FSM - Logistics Bottleneck)</summary>
     [JsonStringEnumMemberName("WAITING_PARTS")]
     WaitingParts,
+    /// <summary>Assigned with technician and scheduled execution date. (FSM - Scheduling)</summary>
     [JsonStringEnumMemberName("SCHEDULED")]
     Scheduled,
+    /// <summary>The technician is executing the labor (clock-in active). (FSM - Execution ("Wrench Time"))</summary>
     [JsonStringEnumMemberName("IN_PROGRESS")]
     InProgress,
+    /// <summary>Execution halted due to unsafe conditions, LOTO re-energization breach, or active hazard. (FSM - Safety Breach Interlock)</summary>
     [JsonStringEnumMemberName("SUSPENDED")]
     Suspended,
+    /// <summary>Technical work finished, pending review. (FSM - Technical Pre-closure)</summary>
     [JsonStringEnumMemberName("COMPLETE")]
     Complete,
+    /// <summary>Administratively closed and failure codes entered. (FSM - QA / ISO 14224 Audit)</summary>
     [JsonStringEnumMemberName("CLOSED")]
     Closed
 }
 
 public enum WorkOrderMaintenanceMethod
 {
+    /// <summary>Reactive corrective maintenance (repair after failure). (ISO 14224:2016 Table 8 (Corrective))</summary>
     [JsonStringEnumMemberName("CORRECTIVE")]
     Corrective,
+    /// <summary>Systematic scheduled preventive (derived from plan). (ISO 14224:2016 Table 8 (Preventive))</summary>
     [JsonStringEnumMemberName("PREVENTIVE")]
     Preventive,
+    /// <summary>Scheduled predictive monitoring or condition-triggered inspection (receives CONDITION_BASED plans per DT-DM-DOC-002). (RCM / ISO 14224:2016 Table 8 (Condition-based))</summary>
     [JsonStringEnumMemberName("PREDICTIVE")]
     Predictive,
+    /// <summary>Modification, redesign, or technical improvement (CAPEX/OPEX). (Change Management / Engineering)</summary>
     [JsonStringEnumMemberName("IMPROVEMENT")]
     Improvement
 }
 
 public enum WorkRequestStatus
 {
+    /// <summary>Newly created request pending evaluation. (Basic CMMS Intake)</summary>
     [JsonStringEnumMemberName("NEW")]
     New,
+    /// <summary>Approved and promoted to Work Order (WorkOrder). (Transition to planning)</summary>
     [JsonStringEnumMemberName("APPROVED")]
     Approved,
+    /// <summary>Rejected for being invalid, duplicated, or a false alarm. (False positive traceability)</summary>
     [JsonStringEnumMemberName("REJECTED")]
     Rejected
 }

@@ -5,76 +5,102 @@ namespace Dteam.Contracts.Enums;
 
 public enum EquipmentUnitHealthStatus
 {
+    /// <summary>Unknown health status. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("UNDETERMINED")]
     Undetermined,
+    /// <summary>All indicators within normal limits. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("GOOD")]
     Good,
+    /// <summary>Some minor anomalies detected, no immediate risk. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("FAIR")]
     Fair,
+    /// <summary>Serious anomalies but without progressive worsening. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("SERIOUS_BUT_STABLE")]
     SeriousButStable,
+    /// <summary>Serious anomalies deteriorating. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("SERIOUS")]
     Serious,
+    /// <summary>Critical condition that does not worsen in the short term. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("CRITICAL_BUT_STABLE")]
     CriticalButStable,
+    /// <summary>Imminent failure, immediate intervention required. (ISO 13374-4 Health Assessment)</summary>
     [JsonStringEnumMemberName("CRITICAL")]
     Critical
 }
 
 public enum EquipmentUnitLifecycleStatus
 {
+    /// <summary>The asset exists as inventory but is not installed.</summary>
     [JsonStringEnumMemberName("IN_STORAGE")]
     InStorage,
+    /// <summary>The asset is physically installed in its functional location.</summary>
     [JsonStringEnumMemberName("INSTALLED")]
     Installed,
+    /// <summary>The asset is being commissioned / put into service.</summary>
     [JsonStringEnumMemberName("COMMISSIONING")]
     Commissioning,
+    /// <summary>The asset has been permanently retired from service.</summary>
     [JsonStringEnumMemberName("DECOMMISSIONED")]
     Decommissioned
 }
 
 public enum EquipmentUnitMaintenanceStatus
 {
+    /// <summary>The asset is not currently under maintenance intervention.</summary>
     [JsonStringEnumMemberName("OPERATIONAL")]
     Operational,
+    /// <summary>The asset is actively being repaired or serviced.</summary>
     [JsonStringEnumMemberName("UNDER_MAINTENANCE")]
     UnderMaintenance,
+    /// <summary>The asset is under functional testing or verification.</summary>
     [JsonStringEnumMemberName("UNDER_TEST")]
     UnderTest
 }
 
 public enum EquipmentUnitOperationalStatus
 {
+    /// <summary>The asset is running or ready in an operational sense.</summary>
     [JsonStringEnumMemberName("UP")]
     Up,
+    /// <summary>The asset is unavailable due to failure or outage.</summary>
     [JsonStringEnumMemberName("DOWN")]
     Down,
+    /// <summary>The asset is ready but not actively producing.</summary>
     [JsonStringEnumMemberName("STANDBY")]
     Standby
 }
 
 public enum FunctionalLocationEnvironmentalExposure
 {
+    /// <summary>Facilities not enclosed or outdoors; exposed to vibration, heat, dust, or salt spray. (ISO 14224:2016 Clause 9.4 / Table 5 (Environmental context; values aligned with Annex A, e.g., Table A.70))</summary>
     [JsonStringEnumMemberName("SEVERE")]
     Severe,
+    /// <summary>Partially enclosed or moderately exposed facilities; natural ventilation. (ISO 14224:2016 Clause 9.4 / Table 5 (Environmental context; values aligned with Annex A, e.g., Table A.70))</summary>
     [JsonStringEnumMemberName("MODERATE")]
     Moderate,
+    /// <summary>Enclosed or indoor facilities; minimal exposure; mechanical ventilation. (ISO 14224:2016 Clause 9.4 / Table 5 (Environmental context; values aligned with Annex A, e.g., Table A.70))</summary>
     [JsonStringEnumMemberName("LOW")]
     Low,
+    /// <summary>Information on environmental exposure is not available. (ISO 14224:2016 Clause 9.4 / Table 5 (Environmental context; values aligned with Annex A, e.g., Table A.70))</summary>
     [JsonStringEnumMemberName("UNKNOWN")]
     Unknown
 }
 
 public enum MaintainableItemStatus
 {
+    /// <summary>Healthy and operating within design parameters. (ISO 13374 (Normal))</summary>
     [JsonStringEnumMemberName("OPERATIONAL")]
     Operational,
+    /// <summary>Degraded failure or incipient condition warning; requires monitoring or planned intervention. (ISO 14224:2016 Clause 3.28 / Table 6 (Degraded failure; covers Incipient failure monitoring) / ISO 13374 (Alert))</summary>
     [JsonStringEnumMemberName("DEGRADED")]
     Degraded,
+    /// <summary>Critical functional failure; the item can no longer perform its required function. (ISO 14224:2016 Clause 3.28 / Table 6 (Critical failure))</summary>
     [JsonStringEnumMemberName("FAILED")]
     Failed,
+    /// <summary>The component is actively being maintained, repaired, or replaced. (EAM Transactional State)</summary>
     [JsonStringEnumMemberName("UNDER_REPAIR")]
     UnderRepair,
+    /// <summary>End of the component's lifecycle in that location; preserved for MTBF history. (Reliability History)</summary>
     [JsonStringEnumMemberName("REPLACED")]
     Replaced
 }

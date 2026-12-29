@@ -5,114 +5,153 @@ namespace Dteam.Contracts.Enums;
 
 public enum AuditLogActionType
 {
+    /// <summary>Initial record of a new object in the system. (ISO 9001 Audit)</summary>
     [JsonStringEnumMemberName("CREATE")]
     Create,
+    /// <summary>Modification of existing fields (tracks previous state). (ISO 9001 Audit)</summary>
     [JsonStringEnumMemberName("UPDATE")]
     Update,
+    /// <summary>Logical or physical deletion of a critical entity. (ISO 9001 Audit)</summary>
     [JsonStringEnumMemberName("DELETE")]
     Delete,
+    /// <summary>Audited read/export of sensitive or immutable audit records (Meta-Audit). (TR-001-FR-361)</summary>
     [JsonStringEnumMemberName("QUERY")]
     Query,
+    /// <summary>Calibrated priority, inventory reconciliation, or safety override mutation. (TR-001-FR-361)</summary>
     [JsonStringEnumMemberName("ADJUST")]
     Adjust,
+    /// <summary>Failed integrity hash check, brute-force lockout, or SoD violation block. (TR-003-NFR-377 / ISO 27001)</summary>
     [JsonStringEnumMemberName("SECURITY_ALERT")]
     SecurityAlert
 }
 
 public enum AuthTokenPurpose
 {
+    /// <summary>Short-lived bearer token for authenticated session authorization. (IAM Session Control)</summary>
     [JsonStringEnumMemberName("ACCESS")]
     Access,
+    /// <summary>Cryptographic token for rotating expired access tokens. (IAM Session Control)</summary>
     [JsonStringEnumMemberName("SESSION_REFRESH")]
     SessionRefresh,
+    /// <summary>Single-use onboarding token for initial account activation (UC-ADM-014). (Provisioning Security)</summary>
     [JsonStringEnumMemberName("REGISTRATION")]
     Registration,
+    /// <summary>Single-use recovery token for credential reset (UC-ADM-014). (Credential Recovery)</summary>
     [JsonStringEnumMemberName("PASSWORD_RESET")]
     PasswordReset,
+    /// <summary>Bounded HMAC-SHA256 token authorizing disconnected LOTO operations (ADR-006). (Field Safety Cryptography)</summary>
     [JsonStringEnumMemberName("OFFLINE_LOTO_LEASE")]
     OfflineLotoLease
 }
 
 public enum IdempotencyLogStatus
 {
+    /// <summary>Command execution currently in flight within an active database transaction. (ADR-007 Idempotency)</summary>
     [JsonStringEnumMemberName("PROCESSING")]
     Processing,
+    /// <summary>Command committed atomically; cached response returned on duplicate retries. (ADR-007 Idempotency)</summary>
     [JsonStringEnumMemberName("COMPLETED")]
     Completed,
+    /// <summary>Unrecoverable domain or validation error recorded for diagnostic audit. (ADR-007 Idempotency)</summary>
     [JsonStringEnumMemberName("FAILED")]
     Failed
 }
 
 public enum RolePermissionModule
 {
+    /// <summary>Management of taxonomy, equipment, and plans. (Assets Domain)</summary>
     [JsonStringEnumMemberName("ASSETS")]
     Assets,
+    /// <summary>Management of requests, backlog, and history. (Maintenance Domain)</summary>
     [JsonStringEnumMemberName("MAINTENANCE")]
     Maintenance,
+    /// <summary>Management of spare parts, warehouses, and movements. (Inventory Domain)</summary>
     [JsonStringEnumMemberName("INVENTORY")]
     Inventory,
+    /// <summary>Management of telemetry, LOTO permits, and isolations. (Safety Domain)</summary>
     [JsonStringEnumMemberName("SAFETY")]
     Safety,
+    /// <summary>Governance, users, roles, and audit logs. (IAM Domain)</summary>
     [JsonStringEnumMemberName("SYSTEM")]
     System
 }
 
 public enum UserStatus
 {
+    /// <summary>Active account authorized to interact with the platform. (Account Lifecycle)</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Account deactivated temporarily or permanently (history preserved). (Account Lifecycle)</summary>
     [JsonStringEnumMemberName("INACTIVE")]
     Inactive,
+    /// <summary>Automatically locked after exceeding failed login attempts. (Brute Force Mitigation)</summary>
     [JsonStringEnumMemberName("LOCKED")]
     Locked
 }
 
 public enum WorkOrderAssignmentRoleInWork
 {
+    /// <summary>Executing technician who performs the labor and logs wrench time. (Technical Execution)</summary>
     [JsonStringEnumMemberName("TECHNICIAN")]
     Technician,
+    /// <summary>Supervisor who signs the technical closure and approves LOTO. (Line Manager)</summary>
     [JsonStringEnumMemberName("SUPERVISOR")]
     Supervisor,
+    /// <summary>Planner who designs the order, assigns spare parts, and times. (Maintenance Engineering)</summary>
     [JsonStringEnumMemberName("PLANNER")]
     Planner,
+    /// <summary>Authorized HSE / Isolation officer verifying high-risk permits and LOTO. (ISO 45001 Safety Governance)</summary>
     [JsonStringEnumMemberName("SAFETY_AUTHORITY")]
     SafetyAuthority
 }
 
 public enum RolePermissionAction
 {
+    /// <summary>Grants permission to create new domain records or drafts within the module. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("CREATE")]
     Create,
+    /// <summary>Grants read-only view and query access to module records. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("READ")]
     Read,
+    /// <summary>Grants permission to modify existing mutable records within the module. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("EDIT")]
     Edit,
+    /// <summary>Grants permission to soft-delete or logically deactivate eligible records. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("DELETE")]
     Delete,
+    /// <summary>Grants supervisory authority to authorize permits, closures, or high-risk actions. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("APPROVE")]
     Approve,
+    /// <summary>Grants compliance and forensic inspection rights over module trails. (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("AUDIT")]
     Audit,
+    /// <summary>Grants field execution authority (e.g., LOTO isolations, work order completion). (RBAC Granular Authorization (FR-248))</summary>
     [JsonStringEnumMemberName("EXECUTE")]
     Execute
 }
 
 public enum AuditRetentionPartitionIntegrityStatus
 {
+    /// <summary>Partition anchor hash matches the final sealed audit record within the retention window. (ISO/IEC 27001:2022 A.8.15 (Logging) &amp; A.8.24 / ADR-003 (FR-350))</summary>
     [JsonStringEnumMemberName("VERIFIED_INTACT")]
     VerifiedIntact,
+    /// <summary>Asynchronous cryptographic anchor verification is executing on the partition segment. (Forensic Integrity Check (FR-351))</summary>
     [JsonStringEnumMemberName("VERIFYING_IN_PROGRESS")]
     VerifyingInProgress,
+    /// <summary>Cryptographic anchor mismatch or missing chained link detected within the partition window. (Tamper Quarantine (TR-003-NFR-377))</summary>
     [JsonStringEnumMemberName("TAMPER_BREACH_DETECTED")]
     TamperBreachDetected
 }
 
 public enum PlantLayoutRevisionStatus
 {
+    /// <summary>Uploaded spatial layout revision awaiting MOC engineering validation and approval. (ISO 55001 Management of Change)</summary>
     [JsonStringEnumMemberName("DRAFT")]
     Draft,
+    /// <summary>Approved spatial layout revision currently serving as the authoritative plant representation for the Level 4 Functional Location. (ISO 55001 Clause 7.5)</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Historical spatial layout revision replaced by a newer approved revision, retained for audit traceability. (ISO 9000 Record Retention)</summary>
     [JsonStringEnumMemberName("SUPERSEDED")]
     Superseded
 }
