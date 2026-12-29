@@ -17,7 +17,7 @@ public static class EnumWireExtensions
             Dictionary<TEnum, string> dict = [];
             foreach (FieldInfo field in typeof(TEnum).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
-                TEnum value = (TEnum)field.GetValue(null)!;
+                var value = (TEnum)field.GetValue(null)!;
                 JsonStringEnumMemberNameAttribute? attr = field.GetCustomAttribute<JsonStringEnumMemberNameAttribute>();
                 dict[value] = attr?.Name ?? field.Name;
             }
@@ -30,7 +30,7 @@ public static class EnumWireExtensions
             Dictionary<string, TEnum> dict = new(StringComparer.Ordinal);
             foreach (FieldInfo field in typeof(TEnum).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
-                TEnum value = (TEnum)field.GetValue(null)!;
+                var value = (TEnum)field.GetValue(null)!;
                 JsonStringEnumMemberNameAttribute? attr = field.GetCustomAttribute<JsonStringEnumMemberNameAttribute>();
                 dict[attr?.Name ?? field.Name] = value;
             }

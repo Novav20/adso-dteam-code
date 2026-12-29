@@ -4,7 +4,7 @@ using Dteam.Taxonomy.Endpoints;
 using Dteam.Visualization;
 using Dteam.Visualization.Endpoints;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
@@ -17,7 +17,7 @@ builder.Services.AddOpenApi();
 builder.AddTaxonomyModule();
 builder.AddVisualizationModule();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 bool isDevOrTesting = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing");
 if (isDevOrTesting)
