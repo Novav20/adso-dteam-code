@@ -5,30 +5,39 @@ namespace Dteam.Contracts.Enums;
 
 public enum InventoryTransactionType
 {
+    /// <summary>Inventory input (purchase, return, transfer).</summary>
     [JsonStringEnumMemberName("RECEIPT")]
     Receipt,
+    /// <summary>Inventory output (consumption in Work Order).</summary>
     [JsonStringEnumMemberName("ISSUE")]
     Issue,
+    /// <summary>Manual/automatic adjustment due to physical count discrepancy.</summary>
     [JsonStringEnumMemberName("ADJUSTMENT")]
     Adjustment
 }
 
 public enum SparePartStatus
 {
+    /// <summary>Active and available for consumption and purchases.</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Obsolete, no new purchase allowed (kept for history).</summary>
     [JsonStringEnumMemberName("OBSOLETE")]
     Obsolete,
+    /// <summary>Temporarily blocked due to quality control or supplier issues.</summary>
     [JsonStringEnumMemberName("SUSPENDED")]
     Suspended
 }
 
 public enum SparePartStockPolicy
 {
+    /// <summary>Replenish when inventory reaches an activation threshold (trigger).</summary>
     [JsonStringEnumMemberName("REORDER_POINT")]
     ReorderPoint,
+    /// <summary>Maintain stock between minimum and maximum levels.</summary>
     [JsonStringEnumMemberName("MIN_MAX")]
     MinMax,
+    /// <summary>Replenish only when demand is expected.</summary>
     [JsonStringEnumMemberName("JUST_IN_TIME")]
     JustInTime
 }

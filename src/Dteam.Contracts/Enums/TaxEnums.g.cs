@@ -5,76 +5,102 @@ namespace Dteam.Contracts.Enums;
 
 public enum EquipmentUnitHealthStatus
 {
+    /// <summary>Unknown health status.</summary>
     [JsonStringEnumMemberName("UNDETERMINED")]
     Undetermined,
+    /// <summary>All indicators within normal limits.</summary>
     [JsonStringEnumMemberName("GOOD")]
     Good,
+    /// <summary>Some minor anomalies detected, no immediate risk.</summary>
     [JsonStringEnumMemberName("FAIR")]
     Fair,
+    /// <summary>Serious anomalies but without progressive worsening.</summary>
     [JsonStringEnumMemberName("SERIOUS_BUT_STABLE")]
     SeriousButStable,
+    /// <summary>Serious anomalies deteriorating.</summary>
     [JsonStringEnumMemberName("SERIOUS")]
     Serious,
+    /// <summary>Critical condition that does not worsen in the short term.</summary>
     [JsonStringEnumMemberName("CRITICAL_BUT_STABLE")]
     CriticalButStable,
+    /// <summary>Imminent failure, immediate intervention required.</summary>
     [JsonStringEnumMemberName("CRITICAL")]
     Critical
 }
 
 public enum EquipmentUnitLifecycleStatus
 {
+    /// <summary>The asset exists as inventory but is not installed.</summary>
     [JsonStringEnumMemberName("IN_STORAGE")]
     InStorage,
+    /// <summary>The asset is physically installed in its functional location.</summary>
     [JsonStringEnumMemberName("INSTALLED")]
     Installed,
+    /// <summary>The asset is being commissioned / put into service.</summary>
     [JsonStringEnumMemberName("COMMISSIONING")]
     Commissioning,
+    /// <summary>The asset has been permanently retired from service.</summary>
     [JsonStringEnumMemberName("DECOMMISSIONED")]
     Decommissioned
 }
 
 public enum EquipmentUnitMaintenanceStatus
 {
+    /// <summary>The asset is not currently under maintenance intervention.</summary>
     [JsonStringEnumMemberName("OPERATIONAL")]
     Operational,
+    /// <summary>The asset is actively being repaired or serviced.</summary>
     [JsonStringEnumMemberName("UNDER_MAINTENANCE")]
     UnderMaintenance,
+    /// <summary>The asset is under functional testing or verification.</summary>
     [JsonStringEnumMemberName("UNDER_TEST")]
     UnderTest
 }
 
 public enum EquipmentUnitOperationalStatus
 {
+    /// <summary>The asset is running or ready in an operational sense.</summary>
     [JsonStringEnumMemberName("UP")]
     Up,
+    /// <summary>The asset is unavailable due to failure or outage.</summary>
     [JsonStringEnumMemberName("DOWN")]
     Down,
+    /// <summary>The asset is ready but not actively producing.</summary>
     [JsonStringEnumMemberName("STANDBY")]
     Standby
 }
 
 public enum FunctionalLocationEnvironmentalExposure
 {
+    /// <summary>Facilities not enclosed or outdoors; exposed to vibration, heat, dust, or salt spray.</summary>
     [JsonStringEnumMemberName("SEVERE")]
     Severe,
+    /// <summary>Partially enclosed or moderately exposed facilities; natural ventilation.</summary>
     [JsonStringEnumMemberName("MODERATE")]
     Moderate,
+    /// <summary>Enclosed or indoor facilities; minimal exposure; mechanical ventilation.</summary>
     [JsonStringEnumMemberName("LOW")]
     Low,
+    /// <summary>Information on environmental exposure is not available.</summary>
     [JsonStringEnumMemberName("UNKNOWN")]
     Unknown
 }
 
 public enum MaintainableItemStatus
 {
+    /// <summary>Healthy and operating within design parameters.</summary>
     [JsonStringEnumMemberName("OPERATIONAL")]
     Operational,
+    /// <summary>Degraded failure or incipient condition warning; requires monitoring or planned intervention.</summary>
     [JsonStringEnumMemberName("DEGRADED")]
     Degraded,
+    /// <summary>Critical functional failure; the item can no longer perform its required function.</summary>
     [JsonStringEnumMemberName("FAILED")]
     Failed,
+    /// <summary>The component is actively being maintained, repaired, or replaced.</summary>
     [JsonStringEnumMemberName("UNDER_REPAIR")]
     UnderRepair,
+    /// <summary>End of the component's lifecycle in that location; preserved for MTBF history.</summary>
     [JsonStringEnumMemberName("REPLACED")]
     Replaced
 }

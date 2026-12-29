@@ -5,114 +5,153 @@ namespace Dteam.Contracts.Enums;
 
 public enum AuditLogActionType
 {
+    /// <summary>Initial record of a new object in the system.</summary>
     [JsonStringEnumMemberName("CREATE")]
     Create,
+    /// <summary>Modification of existing fields (tracks previous state).</summary>
     [JsonStringEnumMemberName("UPDATE")]
     Update,
+    /// <summary>Logical or physical deletion of a critical entity.</summary>
     [JsonStringEnumMemberName("DELETE")]
     Delete,
+    /// <summary>Audited read/export of sensitive or immutable audit records (Meta-Audit).</summary>
     [JsonStringEnumMemberName("QUERY")]
     Query,
+    /// <summary>Calibrated priority, inventory reconciliation, or safety override mutation.</summary>
     [JsonStringEnumMemberName("ADJUST")]
     Adjust,
+    /// <summary>Failed integrity hash check, brute-force lockout, or SoD violation block.</summary>
     [JsonStringEnumMemberName("SECURITY_ALERT")]
     SecurityAlert
 }
 
 public enum AuthTokenPurpose
 {
+    /// <summary>Short-lived bearer token for authenticated session authorization.</summary>
     [JsonStringEnumMemberName("ACCESS")]
     Access,
+    /// <summary>Cryptographic token for rotating expired access tokens.</summary>
     [JsonStringEnumMemberName("SESSION_REFRESH")]
     SessionRefresh,
+    /// <summary>Single-use onboarding token for initial account activation (UC-ADM-014).</summary>
     [JsonStringEnumMemberName("REGISTRATION")]
     Registration,
+    /// <summary>Single-use recovery token for credential reset (UC-ADM-014).</summary>
     [JsonStringEnumMemberName("PASSWORD_RESET")]
     PasswordReset,
+    /// <summary>Bounded HMAC-SHA256 token authorizing disconnected LOTO operations (ADR-006).</summary>
     [JsonStringEnumMemberName("OFFLINE_LOTO_LEASE")]
     OfflineLotoLease
 }
 
 public enum IdempotencyLogStatus
 {
+    /// <summary>Command execution currently in flight within an active database transaction.</summary>
     [JsonStringEnumMemberName("PROCESSING")]
     Processing,
+    /// <summary>Command committed atomically; cached response returned on duplicate retries.</summary>
     [JsonStringEnumMemberName("COMPLETED")]
     Completed,
+    /// <summary>Unrecoverable domain or validation error recorded for diagnostic audit.</summary>
     [JsonStringEnumMemberName("FAILED")]
     Failed
 }
 
 public enum RolePermissionModule
 {
+    /// <summary>Management of taxonomy, equipment, and plans.</summary>
     [JsonStringEnumMemberName("ASSETS")]
     Assets,
+    /// <summary>Management of requests, backlog, and history.</summary>
     [JsonStringEnumMemberName("MAINTENANCE")]
     Maintenance,
+    /// <summary>Management of spare parts, warehouses, and movements.</summary>
     [JsonStringEnumMemberName("INVENTORY")]
     Inventory,
+    /// <summary>Management of telemetry, LOTO permits, and isolations.</summary>
     [JsonStringEnumMemberName("SAFETY")]
     Safety,
+    /// <summary>Governance, users, roles, and audit logs.</summary>
     [JsonStringEnumMemberName("SYSTEM")]
     System
 }
 
 public enum UserStatus
 {
+    /// <summary>Active account authorized to interact with the platform.</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Account deactivated temporarily or permanently (history preserved).</summary>
     [JsonStringEnumMemberName("INACTIVE")]
     Inactive,
+    /// <summary>Automatically locked after exceeding failed login attempts.</summary>
     [JsonStringEnumMemberName("LOCKED")]
     Locked
 }
 
 public enum WorkOrderAssignmentRoleInWork
 {
+    /// <summary>Executing technician who performs the labor and logs wrench time.</summary>
     [JsonStringEnumMemberName("TECHNICIAN")]
     Technician,
+    /// <summary>Supervisor who signs the technical closure and approves LOTO.</summary>
     [JsonStringEnumMemberName("SUPERVISOR")]
     Supervisor,
+    /// <summary>Planner who designs the order, assigns spare parts, and times.</summary>
     [JsonStringEnumMemberName("PLANNER")]
     Planner,
+    /// <summary>Authorized HSE / Isolation officer verifying high-risk permits and LOTO.</summary>
     [JsonStringEnumMemberName("SAFETY_AUTHORITY")]
     SafetyAuthority
 }
 
 public enum RolePermissionAction
 {
+    /// <summary>Grants permission to create new domain records or drafts within the module.</summary>
     [JsonStringEnumMemberName("CREATE")]
     Create,
+    /// <summary>Grants read-only view and query access to module records.</summary>
     [JsonStringEnumMemberName("READ")]
     Read,
+    /// <summary>Grants permission to modify existing mutable records within the module.</summary>
     [JsonStringEnumMemberName("EDIT")]
     Edit,
+    /// <summary>Grants permission to soft-delete or logically deactivate eligible records.</summary>
     [JsonStringEnumMemberName("DELETE")]
     Delete,
+    /// <summary>Grants supervisory authority to authorize permits, closures, or high-risk actions.</summary>
     [JsonStringEnumMemberName("APPROVE")]
     Approve,
+    /// <summary>Grants compliance and forensic inspection rights over module trails.</summary>
     [JsonStringEnumMemberName("AUDIT")]
     Audit,
+    /// <summary>Grants field execution authority (e.g., LOTO isolations, work order completion).</summary>
     [JsonStringEnumMemberName("EXECUTE")]
     Execute
 }
 
 public enum AuditRetentionPartitionIntegrityStatus
 {
+    /// <summary>Partition anchor hash matches the final sealed audit record within the retention window.</summary>
     [JsonStringEnumMemberName("VERIFIED_INTACT")]
     VerifiedIntact,
+    /// <summary>Asynchronous cryptographic anchor verification is executing on the partition segment.</summary>
     [JsonStringEnumMemberName("VERIFYING_IN_PROGRESS")]
     VerifyingInProgress,
+    /// <summary>Cryptographic anchor mismatch or missing chained link detected within the partition window.</summary>
     [JsonStringEnumMemberName("TAMPER_BREACH_DETECTED")]
     TamperBreachDetected
 }
 
 public enum PlantLayoutRevisionStatus
 {
+    /// <summary>Uploaded spatial layout revision awaiting MOC engineering validation and approval.</summary>
     [JsonStringEnumMemberName("DRAFT")]
     Draft,
+    /// <summary>Approved spatial layout revision currently serving as the authoritative plant representation for the Level 4 Functional Location.</summary>
     [JsonStringEnumMemberName("ACTIVE")]
     Active,
+    /// <summary>Historical spatial layout revision replaced by a newer approved revision, retained for audit traceability.</summary>
     [JsonStringEnumMemberName("SUPERSEDED")]
     Superseded
 }
