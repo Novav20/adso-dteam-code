@@ -39,7 +39,7 @@ public sealed class KernelAndResultTests
     {
         var a = new SampleEntity(Guid.Empty);
         var b = new SampleEntity(Guid.Empty);
-        var sameRef = a;
+        SampleEntity sameRef = a;
 
         a.Equals(b).ShouldBeFalse();
         (a == b).ShouldBeFalse();
@@ -101,7 +101,7 @@ public sealed class KernelAndResultTests
     [Fact]
     public void EnumWireExtensions_ShouldRoundTripPascalCaseAndWireString()
     {
-        var status = EquipmentUnitHealthStatus.SeriousButStable;
+        EquipmentUnitHealthStatus status = EquipmentUnitHealthStatus.SeriousButStable;
         status.ToWireString().ShouldBe("SERIOUS_BUT_STABLE");
         EnumWireExtensions.ParseWireString<EquipmentUnitHealthStatus>("SERIOUS_BUT_STABLE").ShouldBe(status);
     }

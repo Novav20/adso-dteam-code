@@ -79,7 +79,7 @@ public sealed class WebLocalizationComponentTests : BunitContext
         CultureInfo originalUiCulture = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo target = CultureInfo.GetCultureInfo(cultureName);
+            var target = CultureInfo.GetCultureInfo(cultureName);
             CultureInfo.CurrentCulture = target;
             CultureInfo.CurrentUICulture = target;
             assertion();

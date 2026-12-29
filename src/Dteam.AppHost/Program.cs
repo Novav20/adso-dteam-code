@@ -1,12 +1,12 @@
-var builder = DistributedApplication.CreateBuilder(args);
+IDistributedApplicationBuilder builder = DistributedApplication.CreateBuilder(args);
 
-var postgres = builder.AddPostgres("postgres")
+IResourceBuilder<PostgresDatabaseResource> postgres = builder.AddPostgres("postgres")
     .WithImage("timescale/timescaledb-ha", "pg18")
     .AddDatabase("dteamdb");
 
-var redis = builder.AddRedis("redis");
+IResourceBuilder<RedisResource> redis = builder.AddRedis("redis");
 
-var api = builder.AddProject<Projects.Dteam_Api>("api")
+IResourceBuilder<ProjectResource> api = builder.AddProject<Projects.Dteam_Api>("api")
     .WithHttpHealthCheck("/health")
     .WithReference(postgres)
     .WithReference(redis)

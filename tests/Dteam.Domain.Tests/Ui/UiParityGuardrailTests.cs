@@ -115,7 +115,7 @@ public sealed partial class UiParityGuardrailTests
 
     private static HashSet<string> LoadResxKeys(string path)
     {
-        XDocument doc = XDocument.Load(path);
+        var doc = XDocument.Load(path);
         return
         [
             .. doc.Root!

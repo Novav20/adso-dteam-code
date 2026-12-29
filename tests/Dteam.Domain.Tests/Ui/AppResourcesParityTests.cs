@@ -20,19 +20,19 @@ public sealed partial class AppResourcesParityTests
         File.Exists(enPath).ShouldBeTrue($"Missing {enPath}");
         File.Exists(esPath).ShouldBeTrue($"Missing {esPath}");
 
-        var enEntries = LoadResxEntries(enPath);
-        var esEntries = LoadResxEntries(esPath);
+        Dictionary<string, string> enEntries = LoadResxEntries(enPath);
+        Dictionary<string, string> esEntries = LoadResxEntries(esPath);
 
         enEntries.Keys.ShouldNotBeEmpty();
         esEntries.Keys.ShouldBe(enEntries.Keys, ignoreOrder: true);
 
-        foreach (var (key, value) in enEntries)
+        foreach ((string? key, string? value) in enEntries)
         {
             PascalCaseKeyRegex().IsMatch(key).ShouldBeTrue($"Key '{key}' in AppResources.resx must be strict PascalCase.");
             string.IsNullOrWhiteSpace(value).ShouldBeFalse($"Key '{key}' in AppResources.resx must not be empty.");
         }
 
-        foreach (var (key, value) in esEntries)
+        foreach ((string? key, string? value) in esEntries)
         {
             PascalCaseKeyRegex().IsMatch(key).ShouldBeTrue($"Key '{key}' in AppResources.es.resx must be strict PascalCase.");
             string.IsNullOrWhiteSpace(value).ShouldBeFalse($"Key '{key}' in AppResources.es.resx must not be empty.");

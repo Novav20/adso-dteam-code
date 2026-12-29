@@ -71,7 +71,7 @@ public sealed class SqlCipherConnectionFactory : ISqlCipherConnectionFactory
             }
 
             SqliteConnection conn = await GetOrOpenWriterAsync(ct);
-            await using SqliteTransaction tx = (SqliteTransaction)await conn.BeginTransactionAsync(
+            await using var tx = (SqliteTransaction)await conn.BeginTransactionAsync(
                 System.Data.IsolationLevel.Serializable,
                 ct);
             try

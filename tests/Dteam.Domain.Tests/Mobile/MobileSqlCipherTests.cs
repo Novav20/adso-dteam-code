@@ -126,9 +126,9 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
         await store.EnsureSchemaAsync();
 
         DateTimeOffset t0 = new(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
-        SyncOutboxItem first = SyncOutboxItem.Create("FirstCmd", "{\"seq\":1}", t0);
-        SyncOutboxItem second = SyncOutboxItem.Create("SecondCmd", "{\"seq\":2}", t0.AddSeconds(1));
-        SyncOutboxItem third = SyncOutboxItem.Create("ThirdCmd", "{\"seq\":3}", t0.AddSeconds(2));
+        var first = SyncOutboxItem.Create("FirstCmd", "{\"seq\":1}", t0);
+        var second = SyncOutboxItem.Create("SecondCmd", "{\"seq\":2}", t0.AddSeconds(1));
+        var third = SyncOutboxItem.Create("ThirdCmd", "{\"seq\":3}", t0.AddSeconds(2));
 
         first.Id.Version.ShouldBe(7);
         first.IdempotencyKey.Version.ShouldBe(7);
@@ -196,9 +196,9 @@ public sealed class MobileSqlCipherTests : IAsyncLifetime
         await store.EnsureSchemaAsync();
 
         // 12:00 UTC == 07:00-05:00; 11:30 UTC == 13:30+02:00; 12:15 UTC
-        SyncOutboxItem earliest = SyncOutboxItem.Create("Earliest_Plus2", "{}", new DateTimeOffset(2026, 12, 15, 13, 30, 0, TimeSpan.FromHours(2)));
-        SyncOutboxItem middle = SyncOutboxItem.Create("Middle_Minus5", "{}", new DateTimeOffset(2026, 12, 15, 7, 0, 0, TimeSpan.FromHours(-5)));
-        SyncOutboxItem latest = SyncOutboxItem.Create("Latest_Utc", "{}", new DateTimeOffset(2026, 12, 15, 12, 15, 0, TimeSpan.Zero));
+        var earliest = SyncOutboxItem.Create("Earliest_Plus2", "{}", new DateTimeOffset(2026, 12, 15, 13, 30, 0, TimeSpan.FromHours(2)));
+        var middle = SyncOutboxItem.Create("Middle_Minus5", "{}", new DateTimeOffset(2026, 12, 15, 7, 0, 0, TimeSpan.FromHours(-5)));
+        var latest = SyncOutboxItem.Create("Latest_Utc", "{}", new DateTimeOffset(2026, 12, 15, 12, 15, 0, TimeSpan.Zero));
 
         await store.EnqueueAsync(latest);
         await store.EnqueueAsync(middle);

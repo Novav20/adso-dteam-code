@@ -22,7 +22,7 @@ public sealed class ResultExtensionsTests
         var error = new Error("TAX.UNIT.RULE", "Rule violation.", errorType);
         var result = Result.Failure(error);
 
-        var httpResult = result.ToProblemDetails().ShouldBeOfType<ProblemHttpResult>();
+        ProblemHttpResult httpResult = result.ToProblemDetails().ShouldBeOfType<ProblemHttpResult>();
         httpResult.StatusCode.ShouldBe(expectedStatus);
         httpResult.ProblemDetails.Title.ShouldBe(expectedTitle);
         httpResult.ProblemDetails.Detail.ShouldBe("Rule violation.");

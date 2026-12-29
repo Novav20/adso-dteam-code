@@ -2,7 +2,7 @@ using Dteam.Web.Components;
 using Dteam.Web.Services;
 using Microsoft.AspNetCore.Localization;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.Services.AddLocalization();
@@ -14,7 +14,7 @@ builder.Services.AddHttpClient("DteamApi", client =>
 });
 builder.Services.AddScoped<TelemetryStreamClient>();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -26,7 +26,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 string[] supportedCultures = ["es-CO", "en-US"];
-var localizationOptions = new RequestLocalizationOptions()
+RequestLocalizationOptions localizationOptions = new RequestLocalizationOptions()
     .SetDefaultCulture(supportedCultures[0])
     .AddSupportedCultures(supportedCultures)
     .AddSupportedUICultures(supportedCultures);
