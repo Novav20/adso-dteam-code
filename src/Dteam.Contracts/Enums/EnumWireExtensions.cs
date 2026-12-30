@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>
+/// Extension methods for converting between <see cref="Enum"/> values and their JSON wire strings.
+/// </summary>
 public static class EnumWireExtensions
 {
     private static class Cache<TEnum>
@@ -39,12 +42,25 @@ public static class EnumWireExtensions
         }
     }
 
+    /// <summary>
+    /// Converts an enum value to its canonical wire string defined by <see cref="JsonStringEnumMemberNameAttribute"/>.
+    /// </summary>
+    /// <typeparam name="TEnum">The enum type.</typeparam>
+    /// <param name="value">The enum value to convert.</param>
+    /// <returns>The wire string literal, or the enum member name if no attribute is present.</returns>
     public static string ToWireString<TEnum>(this TEnum value)
         where TEnum : struct, Enum
     {
         return Cache<TEnum>.ToWire.TryGetValue(value, out string? wire) ? wire : value.ToString();
     }
 
+    /// <summary>
+    /// Parses a canonical wire string into the corresponding <typeparamref name="TEnum"/> value.
+    /// </summary>
+    /// <typeparam name="TEnum">The enum type.</typeparam>
+    /// <param name="wire">The wire string literal to parse.</param>
+    /// <returns>The matching enum value.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="wire"/> is not a known wire literal for <typeparamref name="TEnum"/>.</exception>
     public static TEnum ParseWireString<TEnum>(string wire)
         where TEnum : struct, Enum
     {

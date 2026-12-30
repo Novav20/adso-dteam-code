@@ -37,7 +37,9 @@ public static class TelemetryEndpoints
 
             IReadOnlyList<TelemetryReadingDto> dtos = [.. rows.Select(static s => s.ToDto())];
             return TypedResults.Ok(dtos);
-        });
+        })
+        .WithSummary("Query telemetry signals for an equipment unit")
+        .WithDescription("Returns time-series telemetry readings for the specified equipment unit, optionally filtered to latest values and bounded by limit.");
 
         group.MapGet("/equipment-units/{id:guid}/signals/latest", async (
             Guid id,
@@ -53,7 +55,9 @@ public static class TelemetryEndpoints
 
             IReadOnlyList<TelemetryReadingDto> dtos = [.. rows.Select(static s => s.ToDto())];
             return TypedResults.Ok(dtos);
-        });
+        })
+        .WithSummary("Get latest telemetry signals for an equipment unit")
+        .WithDescription("Returns the most recent telemetry reading per signal type for the specified equipment unit.");
 
         if (includeDevelopmentEndpoints)
         {
@@ -132,6 +136,8 @@ public static class TelemetryEndpoints
 
                 return (IResult)TypedResults.Accepted((string?)null, response);
             })
+            .WithSummary("Simulate telemetry burst")
+            .WithDescription("Publishes a synthetic batch of telemetry readings (and optional safety-critical spike) in Development.")
             .Accepts<SimulateTelemetryBurstRequest>(true, "application/json")
             .Produces<SimulateTelemetryBurstResponse>(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status400BadRequest);

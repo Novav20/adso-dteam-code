@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>Controlled vocabulary for BacklogItem.status (DT-DM-DOC-001 §4).</summary>
 public enum BacklogItemStatus
 {
     /// <summary>Awaiting technical analysis or material definition.</summary>
@@ -16,6 +17,7 @@ public enum BacklogItemStatus
     Deferred
 }
 
+/// <summary>Controlled vocabulary for FailureRecord.detectionMethod (DT-DM-DOC-001 §4).</summary>
 public enum FailureRecordDetectionMethod
 {
     /// <summary>Discovered during scheduled activities of the preventive plan.</summary>
@@ -48,11 +50,12 @@ public enum FailureRecordDetectionMethod
     /// <summary>Discovered during an actual attempt to activate (e.g., failure of an ESD valve to close).</summary>
     [JsonStringEnumMemberName("ON_DEMAND")]
     OnDemand,
-    /// <summary>Other unclassified detection method.</summary>
+    /// <summary>Controlled fallback for failure detection methods not covered by ISO 14224 Table B.4 (requires descriptive note).</summary>
     [JsonStringEnumMemberName("OTHER")]
     Other
 }
 
+/// <summary>Controlled vocabulary for FailureRecord.operationalCondition (DT-DM-DOC-001 §4).</summary>
 public enum FailureRecordOperationalCondition
 {
     /// <summary>In normal process operation at the time of the event.</summary>
@@ -78,6 +81,7 @@ public enum FailureRecordOperationalCondition
     Testing
 }
 
+/// <summary>Controlled vocabulary for FailureRecord.operationalImpact (DT-DM-DOC-001 §4).</summary>
 public enum FailureRecordOperationalImpact
 {
     /// <summary>Extensive catastrophic shutdown of production or facility.</summary>
@@ -94,6 +98,7 @@ public enum FailureRecordOperationalImpact
     StopMinor
 }
 
+/// <summary>Controlled vocabulary for FailureRecord.status (DT-DM-DOC-001 §4).</summary>
 public enum FailureRecordStatus
 {
     /// <summary>Captured partially or queued offline pending technical submission.</summary>
@@ -110,6 +115,7 @@ public enum FailureRecordStatus
     Closed
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.frequencyType (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanFrequencyType
 {
     /// <summary>The plan is driven by elapsed calendar time.</summary>
@@ -121,11 +127,12 @@ public enum MaintenancePlanFrequencyType
     /// <summary>The plan is driven by cycles or starts.</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
-    /// <summary>The plan is driven by process signal thresholds, distance (KILOMETERS), or physical wear (WEAR_DEPTH_MM) telemetry (MTTO-023).</summary>
+    /// <summary>The plan is driven by process signal thresholds, distance (KILOMETERS), or physical wear (WEAR_DEPTH_MM) telemetry.</summary>
     [JsonStringEnumMemberName("SENSOR_THRESHOLD")]
     SensorThreshold
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.intervalUnit (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanIntervalUnit
 {
     /// <summary>Calendar interval measured in days.</summary>
@@ -140,13 +147,13 @@ public enum MaintenancePlanIntervalUnit
     /// <summary>Calendar interval measured in years.</summary>
     [JsonStringEnumMemberName("YEARS")]
     Years,
-    /// <summary>Cumulative run-time hours from SCADA/hour meter (MTTO-023).</summary>
+    /// <summary>Cumulative run-time hours from SCADA or an hour meter.</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
-    /// <summary>Cumulative actuation cycles or starts (MTTO-023).</summary>
+    /// <summary>Cumulative actuation cycles or starts.</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
-    /// <summary>Cumulative distance counter for mobile fleet assets.</summary>
+    /// <summary>Cumulative distance counter for mobile fleet Equipment Units.</summary>
     [JsonStringEnumMemberName("KILOMETERS")]
     Kilometers,
     /// <summary>Physical thickness or wear delta threshold in millimeters.</summary>
@@ -154,12 +161,13 @@ public enum MaintenancePlanIntervalUnit
     WearDepthMm
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.maintenanceMethod (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanMethod
 {
     /// <summary>Systematic preventive maintenance (time/usage-based).</summary>
     [JsonStringEnumMemberName("PREVENTIVE")]
     Preventive,
-    /// <summary>Predictive monitoring (vibration analysis, thermography, etc.; mapped from CONDITION_BASED on generated WOs per DT-DM-DOC-002).</summary>
+    /// <summary>Scheduled predictive condition-monitoring routes (e.g., vibration analysis, thermography, ultrasound) to detect incipient degradation.</summary>
     [JsonStringEnumMemberName("PREDICTIVE")]
     Predictive,
     /// <summary>Direct actions triggered by sensor limits in telemetry.</summary>
@@ -167,6 +175,7 @@ public enum MaintenancePlanMethod
     ConditionBased
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.monitoredSignalType (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanMonitoredSignalType
 {
     /// <summary>Thermal threshold trigger.</summary>
@@ -190,10 +199,10 @@ public enum MaintenancePlanMonitoredSignalType
     /// <summary>Angular velocity threshold trigger.</summary>
     [JsonStringEnumMemberName("RPM")]
     Rpm,
-    /// <summary>Monotonic cumulative operating hour counter (MTTO-023).</summary>
+    /// <summary>Monotonic cumulative operating hour counter.</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
-    /// <summary>Monotonic cumulative start/actuation counter (MTTO-023).</summary>
+    /// <summary>Monotonic cumulative start/actuation counter.</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
     /// <summary>Cumulative travel/distance threshold trigger (KILOMETERS).</summary>
@@ -204,6 +213,7 @@ public enum MaintenancePlanMonitoredSignalType
     WearDepthMm
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.requiredSpecialty (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanRequiredSpecialty
 {
     /// <summary>Mechanical interventions, transmission adjustment, alignment, and pumps.</summary>
@@ -232,6 +242,7 @@ public enum MaintenancePlanRequiredSpecialty
     Facilities
 }
 
+/// <summary>Controlled vocabulary for MaintenancePlan.status (DT-DM-DOC-001 §4).</summary>
 public enum MaintenancePlanStatus
 {
     /// <summary>Plan in design or technical review phase, inactive.</summary>
@@ -248,19 +259,21 @@ public enum MaintenancePlanStatus
     Archived
 }
 
+/// <summary>Controlled vocabulary for MediaAttachment.fileType (DT-DM-DOC-001 §4).</summary>
 public enum MediaAttachmentFileType
 {
-    /// <summary>Portable Document Format.</summary>
+    /// <summary>Portable Document Format (application/pdf).</summary>
     [JsonStringEnumMemberName("PDF")]
     Pdf,
-    /// <summary>JPEG image file.</summary>
+    /// <summary>JPEG image file (image/jpeg).</summary>
     [JsonStringEnumMemberName("JPG")]
     Jpg,
-    /// <summary>Portable Network Graphics image file.</summary>
+    /// <summary>Portable Network Graphics image file (image/png).</summary>
     [JsonStringEnumMemberName("PNG")]
     Png
 }
 
+/// <summary>Controlled vocabulary for WorkOrder.criticality (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderCriticality
 {
     /// <summary>Total plant shutdown, imminent safety or environmental risk.</summary>
@@ -277,6 +290,7 @@ public enum WorkOrderCriticality
     Low
 }
 
+/// <summary>Controlled vocabulary for WorkOrder.currentStatus (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderCurrentStatus
 {
     /// <summary>Definition of spare parts, LOTO permits, and resources.</summary>
@@ -302,6 +316,7 @@ public enum WorkOrderCurrentStatus
     Closed
 }
 
+/// <summary>Controlled vocabulary for WorkOrder.maintenanceMethod (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderMaintenanceMethod
 {
     /// <summary>Reactive corrective maintenance (repair after failure).</summary>
@@ -310,7 +325,7 @@ public enum WorkOrderMaintenanceMethod
     /// <summary>Systematic scheduled preventive (derived from plan).</summary>
     [JsonStringEnumMemberName("PREVENTIVE")]
     Preventive,
-    /// <summary>Scheduled predictive monitoring or condition-triggered inspection (receives CONDITION_BASED plans per DT-DM-DOC-002).</summary>
+    /// <summary>Scheduled predictive monitoring or condition-triggered intervention generated from condition-based maintenance plans.</summary>
     [JsonStringEnumMemberName("PREDICTIVE")]
     Predictive,
     /// <summary>Modification, redesign, or technical improvement (CAPEX/OPEX).</summary>
@@ -318,6 +333,7 @@ public enum WorkOrderMaintenanceMethod
     Improvement
 }
 
+/// <summary>Controlled vocabulary for WorkRequest.status (DT-DM-DOC-001 §4).</summary>
 public enum WorkRequestStatus
 {
     /// <summary>Newly created request pending evaluation.</summary>

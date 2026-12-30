@@ -49,21 +49,27 @@ else
 }
 
 @code {
+    /// <summary>Icon name from <see cref="DteamIconCatalog"/>.</summary>
     [Parameter, EditorRequired]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Rendered width and height in pixels.</summary>
     [Parameter]
     public int Size { get; set; } = 24;
 
+    /// <summary>Optional accessible title for the icon.</summary>
     [Parameter]
     public string? Title { get; set; }
 
+    /// <summary>Forces rendering the fallback initials placeholder instead of the SVG sprite.</summary>
     [Parameter]
     public bool UsePlaceholder { get; set; }
 
+    /// <summary>Optional set of additional registered icon names.</summary>
     [Parameter]
     public IReadOnlySet<string>? RegisteredIcons { get; set; }
 
+    /// <summary>Optional additional CSS classes.</summary>
     [Parameter]
     public string? CssClass { get; set; }
 

@@ -3,9 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>Controlled vocabulary for EquipmentUnit.healthStatus (DT-DM-DOC-001 §4).</summary>
 public enum EquipmentUnitHealthStatus
 {
-    /// <summary>Unknown health status.</summary>
+    /// <summary>Health condition cannot be assessed due to missing or insufficient telemetry/inspection data.</summary>
     [JsonStringEnumMemberName("UNDETERMINED")]
     Undetermined,
     /// <summary>All indicators within normal limits.</summary>
@@ -17,7 +18,7 @@ public enum EquipmentUnitHealthStatus
     /// <summary>Serious anomalies but without progressive worsening.</summary>
     [JsonStringEnumMemberName("SERIOUS_BUT_STABLE")]
     SeriousButStable,
-    /// <summary>Serious anomalies deteriorating.</summary>
+    /// <summary>Serious anomalies with progressive deterioration requiring planned corrective intervention.</summary>
     [JsonStringEnumMemberName("SERIOUS")]
     Serious,
     /// <summary>Critical condition that does not worsen in the short term.</summary>
@@ -28,48 +29,52 @@ public enum EquipmentUnitHealthStatus
     Critical
 }
 
+/// <summary>Controlled vocabulary for EquipmentUnit.lifecycleStatus (DT-DM-DOC-001 §4).</summary>
 public enum EquipmentUnitLifecycleStatus
 {
-    /// <summary>The asset exists as inventory but is not installed.</summary>
+    /// <summary>The Equipment Unit exists as inventory but is not installed.</summary>
     [JsonStringEnumMemberName("IN_STORAGE")]
     InStorage,
-    /// <summary>The asset is physically installed in its functional location.</summary>
+    /// <summary>The Equipment Unit is physically installed in its functional location.</summary>
     [JsonStringEnumMemberName("INSTALLED")]
     Installed,
-    /// <summary>The asset is being commissioned / put into service.</summary>
+    /// <summary>The Equipment Unit is being commissioned / put into service.</summary>
     [JsonStringEnumMemberName("COMMISSIONING")]
     Commissioning,
-    /// <summary>The asset has been permanently retired from service.</summary>
+    /// <summary>The Equipment Unit has been permanently retired from service.</summary>
     [JsonStringEnumMemberName("DECOMMISSIONED")]
     Decommissioned
 }
 
+/// <summary>Controlled vocabulary for EquipmentUnit.maintenanceStatus (DT-DM-DOC-001 §4).</summary>
 public enum EquipmentUnitMaintenanceStatus
 {
-    /// <summary>The asset is not currently under maintenance intervention.</summary>
+    /// <summary>The Equipment Unit is not currently under maintenance intervention.</summary>
     [JsonStringEnumMemberName("OPERATIONAL")]
     Operational,
-    /// <summary>The asset is actively being repaired or serviced.</summary>
+    /// <summary>The Equipment Unit is actively being repaired or serviced.</summary>
     [JsonStringEnumMemberName("UNDER_MAINTENANCE")]
     UnderMaintenance,
-    /// <summary>The asset is under functional testing or verification.</summary>
+    /// <summary>The Equipment Unit is under functional testing or verification.</summary>
     [JsonStringEnumMemberName("UNDER_TEST")]
     UnderTest
 }
 
+/// <summary>Controlled vocabulary for EquipmentUnit.operationalStatus (DT-DM-DOC-001 §4).</summary>
 public enum EquipmentUnitOperationalStatus
 {
-    /// <summary>The asset is running or ready in an operational sense.</summary>
+    /// <summary>The Equipment Unit is running or ready in an operational sense.</summary>
     [JsonStringEnumMemberName("UP")]
     Up,
-    /// <summary>The asset is unavailable due to failure or outage.</summary>
+    /// <summary>The Equipment Unit is unavailable due to failure or outage.</summary>
     [JsonStringEnumMemberName("DOWN")]
     Down,
-    /// <summary>The asset is ready but not actively producing.</summary>
+    /// <summary>The Equipment Unit is ready but not actively producing.</summary>
     [JsonStringEnumMemberName("STANDBY")]
     Standby
 }
 
+/// <summary>Controlled vocabulary for FunctionalLocation.environmentalExposure (DT-DM-DOC-001 §4).</summary>
 public enum FunctionalLocationEnvironmentalExposure
 {
     /// <summary>Facilities not enclosed or outdoors; exposed to vibration, heat, dust, or salt spray.</summary>
@@ -86,6 +91,7 @@ public enum FunctionalLocationEnvironmentalExposure
     Unknown
 }
 
+/// <summary>Controlled vocabulary for MaintainableItem.status (DT-DM-DOC-001 §4).</summary>
 public enum MaintainableItemStatus
 {
     /// <summary>Healthy and operating within design parameters.</summary>

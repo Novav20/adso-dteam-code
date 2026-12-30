@@ -2,6 +2,9 @@ using System.Collections.Frozen;
 
 namespace Dteam.Ui.Components;
 
+/// <summary>
+/// Registry and helper utilities for Dteam SVG sprite icons and fallback initials.
+/// </summary>
 public static class DteamIconCatalog
 {
     private const string IconPrefix = "icon-";
@@ -53,9 +56,13 @@ public static class DteamIconCatalog
         "zoom-out",
     ];
 
+    /// <summary>Gets the set of known built-in icon names.</summary>
     public static FrozenSet<string> KnownIcons { get; } =
         _knownIconNames.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Normalizes an icon name by trimming, stripping the <c>icon-</c> prefix, and lowercasing.</summary>
+    /// <param name="name">The raw icon name.</param>
+    /// <returns>The normalized icon name, or an empty string if null or whitespace.</returns>
     public static string NormalizeName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -72,6 +79,10 @@ public static class DteamIconCatalog
         return trimmed.ToLowerInvariant();
     }
 
+    /// <summary>Determines whether an icon name is registered in <see cref="KnownIcons"/> or an additional set.</summary>
+    /// <param name="name">The icon name to check.</param>
+    /// <param name="additionalRegisteredIcons">Optional extra registered icon names.</param>
+    /// <returns><see langword="true"/> if registered; otherwise, <see langword="false"/>.</returns>
     public static bool IsRegistered(string? name, IReadOnlySet<string>? additionalRegisteredIcons = null)
     {
         string normalized = NormalizeName(name);
@@ -88,11 +99,17 @@ public static class DteamIconCatalog
         return additionalRegisteredIcons is not null && additionalRegisteredIcons.Contains(normalized);
     }
 
+    /// <summary>Builds the SVG sprite <c>href</c> path for the specified icon name.</summary>
+    /// <param name="name">The icon name.</param>
+    /// <returns>The sprite fragment URI.</returns>
     public static string GetSpriteHref(string name)
     {
         return SpritePath + NormalizeName(name);
     }
 
+    /// <summary>Builds 2- or 3-character fallback initials for an unregistered icon name.</summary>
+    /// <param name="name">The icon name.</param>
+    /// <returns>Uppercase fallback initials, or <c>NA</c> when empty.</returns>
     public static string BuildInitials(string? name)
     {
         string normalized = NormalizeName(name);

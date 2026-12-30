@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>Controlled vocabulary for AuditLog.actionType (DT-DM-DOC-001 §4).</summary>
 public enum AuditLogActionType
 {
     /// <summary>Initial record of a new object in the system.</summary>
@@ -25,6 +26,7 @@ public enum AuditLogActionType
     SecurityAlert
 }
 
+/// <summary>Controlled vocabulary for AuthToken.purpose (DT-DM-DOC-001 §4).</summary>
 public enum AuthTokenPurpose
 {
     /// <summary>Short-lived bearer token for authenticated session authorization.</summary>
@@ -33,17 +35,18 @@ public enum AuthTokenPurpose
     /// <summary>Cryptographic token for rotating expired access tokens.</summary>
     [JsonStringEnumMemberName("SESSION_REFRESH")]
     SessionRefresh,
-    /// <summary>Single-use onboarding token for initial account activation (UC-ADM-014).</summary>
+    /// <summary>Single-use onboarding token for initial account activation.</summary>
     [JsonStringEnumMemberName("REGISTRATION")]
     Registration,
-    /// <summary>Single-use recovery token for credential reset (UC-ADM-014).</summary>
+    /// <summary>Single-use recovery token for credential reset.</summary>
     [JsonStringEnumMemberName("PASSWORD_RESET")]
     PasswordReset,
-    /// <summary>Bounded HMAC-SHA256 token authorizing disconnected LOTO operations (ADR-006).</summary>
+    /// <summary>Bounded HMAC-SHA256 token authorizing disconnected LOTO operations.</summary>
     [JsonStringEnumMemberName("OFFLINE_LOTO_LEASE")]
     OfflineLotoLease
 }
 
+/// <summary>Controlled vocabulary for IdempotencyLog.status (DT-DM-DOC-001 §4).</summary>
 public enum IdempotencyLogStatus
 {
     /// <summary>Command execution currently in flight within an active database transaction.</summary>
@@ -57,6 +60,7 @@ public enum IdempotencyLogStatus
     Failed
 }
 
+/// <summary>Controlled vocabulary for RolePermission.module (DT-DM-DOC-001 §4).</summary>
 public enum RolePermissionModule
 {
     /// <summary>Management of taxonomy, equipment, and plans.</summary>
@@ -76,6 +80,7 @@ public enum RolePermissionModule
     System
 }
 
+/// <summary>Controlled vocabulary for User.status (DT-DM-DOC-001 §4).</summary>
 public enum UserStatus
 {
     /// <summary>Active account authorized to interact with the platform.</summary>
@@ -89,6 +94,7 @@ public enum UserStatus
     Locked
 }
 
+/// <summary>Controlled vocabulary for WorkOrderAssignment.roleInWork (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderAssignmentRoleInWork
 {
     /// <summary>Executing technician who performs the labor and logs wrench time.</summary>
@@ -105,6 +111,7 @@ public enum WorkOrderAssignmentRoleInWork
     SafetyAuthority
 }
 
+/// <summary>Controlled vocabulary for RolePermission.action (DT-DM-DOC-001 §4).</summary>
 public enum RolePermissionAction
 {
     /// <summary>Grants permission to create new domain records or drafts within the module.</summary>
@@ -130,6 +137,7 @@ public enum RolePermissionAction
     Execute
 }
 
+/// <summary>Controlled vocabulary for AuditRetentionPartition.integrityStatus (DT-DM-DOC-001 §4).</summary>
 public enum AuditRetentionPartitionIntegrityStatus
 {
     /// <summary>Partition anchor hash matches the final sealed audit record within the retention window.</summary>
@@ -143,6 +151,7 @@ public enum AuditRetentionPartitionIntegrityStatus
     TamperBreachDetected
 }
 
+/// <summary>Controlled vocabulary for PlantLayoutRevision.status (DT-DM-DOC-001 §4).</summary>
 public enum PlantLayoutRevisionStatus
 {
     /// <summary>Uploaded spatial layout revision awaiting MOC engineering validation and approval.</summary>

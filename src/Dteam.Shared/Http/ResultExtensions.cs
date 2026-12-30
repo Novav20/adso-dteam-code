@@ -3,8 +3,17 @@ using Microsoft.AspNetCore.Http;
 
 namespace Dteam.Shared.Http;
 
+/// <summary>
+/// HTTP mapping extensions for converting <see cref="Result"/> and <see cref="Error"/> instances into RFC 7807 ProblemDetails responses.
+/// </summary>
 public static class ResultExtensions
 {
+    /// <summary>
+    /// Converts a failed <see cref="Result"/> into an <see cref="IResult"/> ProblemDetails response.
+    /// </summary>
+    /// <param name="result">The failed result.</param>
+    /// <returns>An HTTP ProblemDetails <see cref="IResult"/>.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when <paramref name="result"/> is successful or has no error.</exception>
     public static IResult ToProblemDetails(this Result result)
     {
         if (result.IsSuccess || result.Error is null)
@@ -15,6 +24,11 @@ public static class ResultExtensions
         return result.Error.ToProblemDetails();
     }
 
+    /// <summary>
+    /// Converts an <see cref="Error"/> into an <see cref="IResult"/> ProblemDetails response.
+    /// </summary>
+    /// <param name="error">The error to map.</param>
+    /// <returns>An HTTP ProblemDetails <see cref="IResult"/>.</returns>
     public static IResult ToProblemDetails(this Error error)
     {
         (int statusCode, string title) = error.Type switch

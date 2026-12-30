@@ -30,33 +30,43 @@
     private string? _renderedSvgContent;
     private string? _renderedAriaLabel;
 
+    /// <summary>SVG markup rendered inside the 2D canvas viewport.</summary>
     [Parameter, EditorRequired]
     public string SvgContent { get; set; } = string.Empty;
 
+    /// <summary>Initial or current zoom scale factor.</summary>
     [Parameter]
     public double ZoomScale { get; set; } = 1.0;
 
+    /// <summary>Minimum allowed zoom scale factor.</summary>
     [Parameter]
     public double MinZoom { get; set; } = 0.65;
 
+    /// <summary>Maximum allowed zoom scale factor.</summary>
     [Parameter]
     public double MaxZoom { get; set; } = 15.0;
 
+    /// <summary>Coalescing window in milliseconds for batching DOM asset state updates.</summary>
     [Parameter]
     public int CoalesceWindowMs { get; set; } = 32;
 
+    /// <summary>Optional functional location code associated with the rendered view.</summary>
     [Parameter]
     public string? FunctionalLocationCode { get; set; }
 
+    /// <summary>Optional currently selected equipment tag.</summary>
     [Parameter]
     public string? SelectedEquipmentTag { get; set; }
 
+    /// <summary>Optional accessible label for the canvas region.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
+    /// <summary>Callback invoked when an equipment element is selected on the canvas.</summary>
     [Parameter]
     public EventCallback<string> OnEquipmentSelected { get; set; }
 
+    /// <summary>Callback invoked when empty canvas space is clicked.</summary>
     [Parameter]
     public EventCallback OnEmptyCanvasClicked { get; set; }
 
@@ -64,6 +74,7 @@
         ? Localizer["CanvasAriaLabel"].Value
         : AriaLabel;
 
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
         if (_coalescer is null)
@@ -78,6 +89,7 @@
         }
     }
 
+    /// <inheritdoc />
     protected override bool ShouldRender()
     {
         if (_needsInitialRender)
@@ -89,6 +101,7 @@
             || !string.Equals(_renderedAriaLabel, ResolvedAriaLabel, StringComparison.Ordinal);
     }
 
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_disposed)
@@ -118,6 +131,7 @@
         }
     }
 
+    /// <summary>Resets the 2D canvas pan and zoom to the default view.</summary>
     public async ValueTask ResetViewAsync()
     {
         if (_disposed || _jsModule is null || !_isAttached)
@@ -137,6 +151,9 @@
         }
     }
 
+    /// <summary>Enqueues a batch of asset visual status updates for coalesced DOM rendering.</summary>
+    /// <param name="updates">Mapping of asset identifier to visual status.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
     public ValueTask BatchUpdateAssetStatesAsync(
         IReadOnlyDictionary<string, string> updates,
         CancellationToken cancellationToken = default)
@@ -153,6 +170,9 @@
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>Enqueues a single asset visual status update for coalesced DOM rendering.</summary>
+    /// <param name="assetId">The asset identifier.</param>
+    /// <param name="status">The visual status value.</param>
     public void QueueAssetState(string assetId, string status)
     {
         if (_disposed || _coalescer is null)
@@ -163,6 +183,8 @@
         _coalescer.Enqueue(assetId, status);
     }
 
+    /// <summary>JS-invokable callback raised when an equipment element is clicked.</summary>
+    /// <param name="equipmentTag">The selected equipment tag.</param>
     [JSInvokable]
     public Task NotifyEquipmentSelected(string equipmentTag)
     {
@@ -171,6 +193,7 @@
             : Task.CompletedTask;
     }
 
+    /// <summary>JS-invokable callback raised when empty canvas space is clicked.</summary>
     [JSInvokable]
     public Task NotifyEmptyCanvasClicked()
     {
@@ -179,6 +202,7 @@
             : Task.CompletedTask;
     }
 
+    /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
         if (_disposed)

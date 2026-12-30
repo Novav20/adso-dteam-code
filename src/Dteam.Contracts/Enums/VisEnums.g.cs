@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Dteam.Contracts.Enums;
 
+/// <summary>Controlled vocabulary for IsolationPoint.isolationType (DT-DM-DOC-001 §4).</summary>
 public enum IsolationPointType
 {
     /// <summary>Opening of circuit breakers or physical disconnection.</summary>
@@ -17,7 +18,7 @@ public enum IsolationPointType
     /// <summary>Closing of fluid valves and accumulator bleeding.</summary>
     [JsonStringEnumMemberName("HYDRAULIC")]
     Hydraulic,
-    /// <summary>Double Block and Bleed.</summary>
+    /// <summary>Process fluid or hazardous chemical isolation via Double Block and Bleed (DBB), spectacle blind, or physical line break.</summary>
     [JsonStringEnumMemberName("CHEMICAL")]
     Chemical,
     /// <summary>Thermal isolation of hot or cryogenic surfaces.</summary>
@@ -31,12 +32,13 @@ public enum IsolationPointType
     Other
 }
 
+/// <summary>Controlled vocabulary for MeshMapping.mappingStatus (DT-DM-DOC-001 §4).</summary>
 public enum MeshMappingStatus
 {
-    /// <summary>The asset is correctly linked to its active spatial representation in the twin.</summary>
+    /// <summary>The Equipment Unit is linked to its active Spatial Representation.</summary>
     [JsonStringEnumMemberName("MAPPED")]
     Mapped,
-    /// <summary>The asset's spatial representation is missing or unpositioned.</summary>
+    /// <summary>The Equipment Unit's spatial representation is missing or unpositioned.</summary>
     [JsonStringEnumMemberName("UNMAPPED")]
     Unmapped,
     /// <summary>Consistency or loading error between the graphics engine and the DB.</summary>
@@ -44,33 +46,34 @@ public enum MeshMappingStatus
     SyncError
 }
 
+/// <summary>Controlled vocabulary for TelemetrySignal.signalType (DT-DM-DOC-001 §4).</summary>
 public enum TelemetrySignalType
 {
-    /// <summary>Thermal measurement.</summary>
+    /// <summary>Process or surface temperature measurement (e.g., degC).</summary>
     [JsonStringEnumMemberName("TEMPERATURE")]
     Temperature,
-    /// <summary>Fluid/gas pressure measurement.</summary>
+    /// <summary>Fluid or gas gauge/absolute pressure measurement (e.g., psig, bar).</summary>
     [JsonStringEnumMemberName("PRESSURE")]
     Pressure,
-    /// <summary>Mechanical oscillation measurement.</summary>
+    /// <summary>Mechanical vibration velocity or acceleration measurement (e.g., mm/s RMS).</summary>
     [JsonStringEnumMemberName("VIBRATION")]
     Vibration,
-    /// <summary>Flow rate measurement.</summary>
+    /// <summary>Volumetric or mass flow rate measurement (e.g., m3/h).</summary>
     [JsonStringEnumMemberName("FLOW_RATE")]
     FlowRate,
-    /// <summary>Electrical voltage measurement.</summary>
+    /// <summary>Electrical potential measurement (e.g., V).</summary>
     [JsonStringEnumMemberName("VOLTAGE")]
     Voltage,
-    /// <summary>Electrical current measurement.</summary>
+    /// <summary>Electrical current draw measurement (e.g., A).</summary>
     [JsonStringEnumMemberName("CURRENT")]
     Current,
-    /// <summary>Angular velocity measurement.</summary>
+    /// <summary>Rotational shaft speed measurement (RPM).</summary>
     [JsonStringEnumMemberName("RPM")]
     Rpm,
-    /// <summary>Monotonic cumulative operating hour counter (MTTO-023).</summary>
+    /// <summary>Monotonic cumulative operating hour counter.</summary>
     [JsonStringEnumMemberName("OPERATING_HOURS")]
     OperatingHours,
-    /// <summary>Monotonic cumulative start/actuation counter (MTTO-023).</summary>
+    /// <summary>Monotonic cumulative start/actuation counter.</summary>
     [JsonStringEnumMemberName("CYCLES")]
     Cycles,
     /// <summary>Cumulative travel/distance measurement (KILOMETERS).</summary>
@@ -81,12 +84,13 @@ public enum TelemetrySignalType
     WearDepthMm
 }
 
+/// <summary>Controlled vocabulary for VisualLayer.status (DT-DM-DOC-001 §4).</summary>
 public enum VisualLayerStatus
 {
     /// <summary>Layer actively displayed in the spatial viewer.</summary>
     [JsonStringEnumMemberName("VISIBLE")]
     Visible,
-    /// <summary>Layer temporarily hidden.</summary>
+    /// <summary>Layer excluded from rendering in the active Spatial Viewport.</summary>
     [JsonStringEnumMemberName("HIDDEN")]
     Hidden,
     /// <summary>Layer visible with transparency to reveal interiors.</summary>
@@ -94,6 +98,7 @@ public enum VisualLayerStatus
     Ghosted
 }
 
+/// <summary>Controlled vocabulary for WorkOrderIsolation.isolationStatus (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderIsolationStatus
 {
     /// <summary>Isolation point linked to Work Order, physical lockout not yet applied.</summary>
@@ -105,7 +110,7 @@ public enum WorkOrderIsolationStatus
     /// <summary>Physical lockout and Try-Out attestation confirmed at zero energy.</summary>
     [JsonStringEnumMemberName("VERIFIED_ZERO_ENERGY")]
     VerifiedZeroEnergy,
-    /// <summary>Governed by an active HMAC-SHA256 cryptographic offline safety lease (ADR-006).</summary>
+    /// <summary>Governed by an active HMAC-SHA256 cryptographic offline safety lease for disconnected field execution.</summary>
     [JsonStringEnumMemberName("LEASED_OFFLINE")]
     LeasedOffline,
     /// <summary>Padlock removed and energy restored following formal Work Permit closure.</summary>
@@ -113,6 +118,7 @@ public enum WorkOrderIsolationStatus
     Released
 }
 
+/// <summary>Controlled vocabulary for WorkOrderIsolation.tryOutMethod (DT-DM-DOC-001 §4).</summary>
 public enum WorkOrderIsolationTryOutMethod
 {
     /// <summary>Direct dead-test on electrical conductors using a calibrated field multimeter.</summary>
@@ -126,6 +132,7 @@ public enum WorkOrderIsolationTryOutMethod
     LocalPushbuttonAttempt
 }
 
+/// <summary>Controlled vocabulary for WorkPermit.permitType (DT-DM-DOC-001 §4).</summary>
 public enum WorkPermitType
 {
     /// <summary>Work with ignition sources or open flame (requires extinguisher).</summary>
@@ -154,6 +161,7 @@ public enum WorkPermitType
     Other
 }
 
+/// <summary>Controlled vocabulary for WorkPermit.status (DT-DM-DOC-001 §4).</summary>
 public enum WorkPermitStatus
 {
     /// <summary>Permit prepared by the executor but not yet submitted.</summary>
