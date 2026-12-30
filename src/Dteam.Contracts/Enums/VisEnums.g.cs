@@ -18,7 +18,7 @@ public enum IsolationPointType
     /// <summary>Closing of fluid valves and accumulator bleeding.</summary>
     [JsonStringEnumMemberName("HYDRAULIC")]
     Hydraulic,
-    /// <summary>Double Block and Bleed.</summary>
+    /// <summary>Process fluid or hazardous chemical isolation via Double Block and Bleed (DBB), spectacle blind, or physical line break.</summary>
     [JsonStringEnumMemberName("CHEMICAL")]
     Chemical,
     /// <summary>Thermal isolation of hot or cryogenic surfaces.</summary>
@@ -35,7 +35,7 @@ public enum IsolationPointType
 /// <summary>Controlled vocabulary for MeshMapping.mappingStatus (DT-DM-DOC-001 §4).</summary>
 public enum MeshMappingStatus
 {
-    /// <summary>The Equipment Unit is correctly linked to its active spatial representation in the Spatial Representation.</summary>
+    /// <summary>The Equipment Unit is linked to its active Spatial Representation.</summary>
     [JsonStringEnumMemberName("MAPPED")]
     Mapped,
     /// <summary>The Equipment Unit's spatial representation is missing or unpositioned.</summary>
@@ -90,7 +90,7 @@ public enum VisualLayerStatus
     /// <summary>Layer actively displayed in the spatial viewer.</summary>
     [JsonStringEnumMemberName("VISIBLE")]
     Visible,
-    /// <summary>Layer temporarily hidden.</summary>
+    /// <summary>Layer excluded from rendering in the active Spatial Viewport.</summary>
     [JsonStringEnumMemberName("HIDDEN")]
     Hidden,
     /// <summary>Layer visible with transparency to reveal interiors.</summary>

@@ -50,7 +50,7 @@ public enum FailureRecordDetectionMethod
     /// <summary>Discovered during an actual attempt to activate (e.g., failure of an ESD valve to close).</summary>
     [JsonStringEnumMemberName("ON_DEMAND")]
     OnDemand,
-    /// <summary>Other unclassified detection method.</summary>
+    /// <summary>Controlled fallback for failure detection methods not covered by ISO 14224 Table B.4 (requires descriptive note).</summary>
     [JsonStringEnumMemberName("OTHER")]
     Other
 }

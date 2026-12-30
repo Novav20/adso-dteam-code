@@ -6,7 +6,7 @@ namespace Dteam.Contracts.Enums;
 /// <summary>Controlled vocabulary for EquipmentUnit.healthStatus (DT-DM-DOC-001 §4).</summary>
 public enum EquipmentUnitHealthStatus
 {
-    /// <summary>Unknown health status.</summary>
+    /// <summary>Health condition cannot be assessed due to missing or insufficient telemetry/inspection data.</summary>
     [JsonStringEnumMemberName("UNDETERMINED")]
     Undetermined,
     /// <summary>All indicators within normal limits.</summary>
@@ -18,7 +18,7 @@ public enum EquipmentUnitHealthStatus
     /// <summary>Serious anomalies but without progressive worsening.</summary>
     [JsonStringEnumMemberName("SERIOUS_BUT_STABLE")]
     SeriousButStable,
-    /// <summary>Serious anomalies deteriorating.</summary>
+    /// <summary>Serious anomalies with progressive deterioration requiring planned corrective intervention.</summary>
     [JsonStringEnumMemberName("SERIOUS")]
     Serious,
     /// <summary>Critical condition that does not worsen in the short term.</summary>
